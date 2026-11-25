@@ -1,7 +1,11 @@
 from pathlib import Path
 import re
 import duckdb
+import logging
 
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+logger = logging.getLogger(__name__)
 
 SCENARIOS = ("increased", "winter", "reduced", "summer","gridsoc","sbase","wbase")
 
@@ -71,7 +75,7 @@ def import_files_into_db(output_dir: Path, db_file: Path) -> None:
                         [scenario, seed, str(data_file)],
                     )
 
-                print(
+                logger.info(
                     f"Imported {data_file} -> {table_name} "
                     f"(scenario={scenario}, seed={seed})"
                 )
@@ -84,4 +88,5 @@ OUTPUT_DIR = SCRIPT_DIR.parent.parent / "sumo" / "output"
 DB_FILE = SCRIPT_DIR.parent / "database" / "ebus.duckdb"
 
 DB_FILE.parent.mkdir(parents=True, exist_ok=True)
-import_files_into_db(OUTPUT_DIR, DB_FILE)
+if __name__ == "__main__":
+    import_files_into_db(OUTPUT_DIR, DB_FILE)

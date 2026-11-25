@@ -94,7 +94,7 @@ class TextDashboard:
             "between_pct": 100 * between / total if total > 0 else float("nan"),
         })
     # ------------------------------------------------------------------ #
-    def vehicle_energy_efficicency(self):
+    def vehicle_energy_efficiency(self):
         df = self.con.execute("""
             SELECT battery_totalEnergyConsumed AS consumed,
                    battery_totalEnergyRegenerated AS regenerated,
@@ -154,18 +154,27 @@ class TextDashboard:
         print("\nPer scenario (across seeds, MWh):")
         print(summary.to_string(float_format=FMT))
     # ------------------------------------------------------------------ #
-    def ses_energy_statistics(self, scenarios=("summer", "winter")):
+    def ses_energy_statistics(self):
+        cols = [
+            "station_energyReceived",               # PV generated / received
+            "station_curtailedEnergy",              # PV curtailed
+            "station_energyDrawGrid",               # grid energy drawn
+            "station_receivedEnergyToStorage",
+            "station_drawnEnergyToStorage",
+            "station_receivedEnergyToVehicle",
+            "station_drawnEnergyToVehicle",
+            "station_energyDischargedFromStorage",
+        ]
+
         # Sum in the database (the table holds ~5M rows per scenario/seed), Wh -> kWh
-        sums = ", ".join(f"SUM({c}) / 1000 AS {c.removeprefix('station_')}" for c in SES_ENERGY_COLS)
+        sums = ", ".join(f"SUM({c}) / 1000 AS {c.removeprefix('station_')}" for c in cols)
         per_run = self.con.execute(f"""
             SELECT scenario, seed, {sums}
             FROM multirun_ses
-            WHERE scenario IN (SELECT UNNEST(?))
-              AND seed IN (SELECT UNNEST(?))
-              AND station_chargingStationId NOT IN {DEPOT_IDS}
+            WHERE station_chargingStationId NOT LIKE 'cd%'
             GROUP BY scenario, seed
             ORDER BY scenario, seed
-        """, [list(scenarios), SEEDS]).fetchdf().set_index(["scenario", "seed"])
+        """).fetchdf().set_index(["scenario", "seed"])
 
         print("SES energy per run (kWh):")
         print(per_run.to_string(float_format=FMT))
@@ -175,12 +184,13 @@ class TextDashboard:
         print("\nPer scenario (across seeds, kWh):")
         print(summary.T.to_string(float_format=FMT))
         return per_run, summary
+    # ------------------------------------------------------------------ #
     def create_dashboard(self, filename: str = "dashboard.txt") -> Path:
         """Runs all dashboard functions and writes their results to a text file."""
         sections = [
             ("INFRASTRUCTURE DETAILS", self.infrastructure_details),
             ("VEHICLE DELAYS", self.vehicle_delays),
-            ("VEHICLE ENERGY EFFICIENCY", self.vehicle_energy_efficicency),
+            ("VEHICLE ENERGY EFFICIENCY", self.vehicle_energy_efficiency),
             ("TOTAL ENERGY CONSUMPTION", self.total_energy_consumption),
             ("SES ENERGY STATISTICS", self.ses_energy_statistics),
         ]

@@ -10,9 +10,8 @@ import argparse
 import os
 import subprocess
 import tomllib
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
-
 import logging
 
 from lxml import etree
@@ -24,20 +23,20 @@ from paths import (
     AREA_FILE, BUS_ROUTES_FILE, BUS_STOPS_COORDINATES_FILE, BUS_STOPS_FILE, CONFIG_DIR, DEADHEAD_FILE,
     NETWORK_FILE, PREPROCESSED_ROUTES_FILE, ROUTES_OUTPUT_FILE, STATION_ID_FILE, STATIONS_OUTPUT_FILE,
     SUMO_DIR, SUMO_OUTPUT_DIR, TERMINATION_POINTS_FILE, TRIP_FILE, TRIPS_BEST_FILE, TYPE_FILE,
-    VEHICLES_OUTPUT_FILE, pv_raw_data_file, pv_raw_power_file, pv_scaled_power_file, solution_file, DATABASE_DIR,
+    VEHICLES_OUTPUT_FILE, pv_raw_data_file, pv_raw_power_file, pv_scaled_power_file, solution_file, DATABASE_DIR, PV_DATABASE_FILE,
 )
 from postprocessing.build_routes import BuildRoutes
 from postprocessing.build_vehicles import BuildVehicles
 from postprocessing.charging_stations import ChargingStations
 from postprocessing.station_id_matching import Station, StationIdMatching
 from preprocessing.heuristic_preprocessing import HeuristicPreprocessing
-from pv_estimation.pvgis_api_v6 import PVGISApiCall
+from preprocessing.update_config import update_sumo_config
+from pv_estimation.pvgis_api_call import PVGISApiCall
 from simulation.depot_charging_control import parse_seeds, run_seeds
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 
-DEFAULT_SUMOCFG = "e_berlin-bus_p.sumocfg"
 # old config names "ebus_config_<scenario>.toml" still give "<scenario>" as scenario name
 SCENARIO_CONFIG_PREFIX = "ebus_config_"
 
@@ -53,19 +52,23 @@ class EBusMain:
         self.solution_file: Path = solution_file(self.config["heuristic_postprocessing"]["solution"])
         if not self.solution_file.is_file():
             raise FileNotFoundError(f"Solution file {self.solution_file} of scenario config {config_path.name} not found.")
+        self.runtime: int = self.calculate_runtime()
 
     def main(self):
         self.run_heuristic_preprocessing()
         stations = self.run_station_matching()
-        pv_file = self.run_pv_estimation(stations)
-        self.run_charging_stations(stations, pv_file)
+        self.run_pv_estimation(stations)
+        self.run_charging_stations(stations)
         self.run_vehicles_and_routes()
         self.run_update_types()
+        config_path = SUMO_DIR / self.config["run_simulation_seeds"]["sumocfg"]
+        update_sumo_config(file= config_path, attribute="end", value=self.runtime, section="time")
         self.run_simulation_seeds()
         run_dir = order_output(SUMO_OUTPUT_DIR)
         new_dir = self.rename_scenario_directory(run_dir)
         self.run_xml_conversion(new_dir)
         self.run_create_duckdb(DATABASE_DIR)
+
 
     def run_heuristic_preprocessing(self):
         depots: tuple[str, ...] = tuple(self.config["heuristic_preprocessing"]["depots"])
@@ -101,24 +104,23 @@ class EBusMain:
         logger.info("Station matching completed: %s charging stations", len(stations))
         return stations
 
-    def run_pv_estimation(self, stations: list[Station]) -> Path:
-        """
-        Fetch the PV data of the stations for pv_start_date from PVGIS
-        (only for stations not fetched before) and return the scaled PV file.
-        """
-        pv_start_date: date = self.config["photvoltaic_storage_configuration"]["pv_start_date"]
-        scaled_power_file = pv_scaled_power_file(pv_start_date)
-        PVGISApiCall(
-            stations=stations,
-            start_date=pv_start_date,
-            raw_data_file=pv_raw_data_file(pv_start_date),
-            raw_power_file=pv_raw_power_file(pv_start_date),
-            scaled_power_file=scaled_power_file,
-        ).main()
-        logger.info("PV estimation completed: %s", scaled_power_file)
-        return scaled_power_file
+    def run_pv_estimation(self, stations: list[Station]):
+        """Fetch the PV data of the stations for pv_start_date (plus any additional
+        simulation days) from PVGIS into the PV database and return the last date."""
+        pv_start_date: date = self.config["photovoltaic_storage_configuration"]["pv_start_date"]
 
-    def run_charging_stations(self, stations: list[Station], pv_file: Path):
+        number_of_days: int = self.config["simulation"].get("days") or 0
+        dates = [pv_start_date + timedelta(days=day) for day in range(number_of_days + 1)]
+
+        for estimate_date in dates:
+            PVGISApiCall(
+                stations=stations,
+                start_date=estimate_date,
+                db_file=PV_DATABASE_FILE,
+            ).main()
+            logger.info("PV estimation completed for %s", estimate_date)
+
+    def run_charging_stations(self, stations: list[Station]):
         """
         Write e_stations.add.xml, including the stationary energy storage and PV
         parameters simulated inside SUMO.
@@ -137,7 +139,9 @@ class EBusMain:
             ses_stateOfChargeStartUp=ess_cfg["start_soc"],
             ses_drawTarget=ess_cfg["grid_charge_max_soc"],
             ses_drawPower=ess_cfg["grid_charge_power"] * 1000,  # kW -> W
-            pv_csv_path=pv_file,
+            pv_db_file=PV_DATABASE_FILE,
+            pv_date=self.config["photovoltaic_storage_configuration"]["pv_start_date"],
+            pv_days=self.config["simulation"].get("days") or 1,
             pv_factor=ess_cfg["pv_factor"],
         ).main()
         logger.info("Charging stations completed")
@@ -217,7 +221,7 @@ class EBusMain:
 
         sumo_bin = Path(os.environ["SUMO_HOME"]) / "bin" / "sumo.exe"
         cfg = self.config["run_simulation_seeds"]
-        config_path = SUMO_DIR / cfg.get("sumocfg", DEFAULT_SUMOCFG)
+        config_path = SUMO_DIR / cfg.get("sumocfg")
         logger.info("Using SUMO configuration %s", config_path)
         # space-separated list ("70 67 75") or "start:stop" range ("0:100")
         seeds: list[int] = parse_seeds(cfg["seeds"])
@@ -252,9 +256,15 @@ class EBusMain:
     def run_create_duckdb(self, database_dir: Path) -> Path:
         """Import the CSV outputs of the results directory into ebus_<date>.duckdb."""
         db_file = database_dir / f"ebus_{date.today().isoformat()}.duckdb"
-        import_files_into_db(database_dir, db_file)
+        import_files_into_db(SUMO_OUTPUT_DIR, db_file)
         logger.info("DuckDB database created: %s", db_file)
         return db_file
+
+    def calculate_runtime(self) -> int:
+        """Returns runtime in seconds + buffer for late vehicles"""
+        return (self.config["simulation"]["days"] * 86400) + 6600
+
+
 
 def resolve_config(name: str) -> Path:
     """Accept a path to a config file, a file name in configs/ or a scenario name, e.g. "winter"."""

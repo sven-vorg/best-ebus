@@ -14,7 +14,7 @@ FILES_DIR = EBUS_DIR / "files"
 DATABASE_DIR = EBUS_DIR / "database"
 PREPROCESSING_INPUT_DIR = FILES_DIR / "preprocessing_input"
 POSTPROCESSING_INPUT_DIR = FILES_DIR / "postprocessing_input"
-PV_DATA_DIR = EBUS_DIR / "pv_estimation/data"
+PV_DATABASE_FILE = EBUS_DIR / "pv_estimation/data/pv_ebus.duckdb"
 
 # SUMO scenario
 SUMO_DIR = SCENARIO_ROOT / "sumo"
