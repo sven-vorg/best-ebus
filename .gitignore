@@ -31,6 +31,14 @@ scenario/sumo/electric/e_vehicles.rou.xml
 scenario/sumo/e_berlin.rou.alt.gz
 scenario/sumo/e_berlin.rou.gz
 scenario/sumo/e_berlin_extended.rou.gz
+scenario/sumo/electric/summer/
+scenario/sumo/electric/winter/
+
+scenario/eBuS/files/scenarios/*
+
+# Untracked generated extended files
+scenario/sumo/electric/extended_traffic/*
+scenario/sumo/electric/extended_routes/*
 
 # Archives
 **.zip
@@ -45,4 +53,5 @@ scenario/sumo/e_berlin_extended.rou.gz
 # DuckDB temporary files
 **.tmp
 **.wal
+
 
