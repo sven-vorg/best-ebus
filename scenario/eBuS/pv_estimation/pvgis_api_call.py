@@ -17,25 +17,25 @@ PVGIS_URL = "http://photovoltaic-geographic-information-system.ec.europa.eu/api/
  
 class PVGISApiCall:
  
-    def __init__(self, stations: list, start_date: date | str, db_file: Path | str):
+    def __init__(self, db_file: Path | str, stations: list, pv_date: date | str):
         """stations as provided by StationIdMatching (postprocessing.station_id_matching.Station).
         Results are added to the DuckDB at db_file (see pv_database.py). Data already stored
         for a (station, date) is never requested again and never overwritten."""
         self.stations = stations
         self.db = PVDatabase(db_file)
  
-        if isinstance(start_date, str):
-            start_date = date.fromisoformat(start_date)
-        elif isinstance(start_date, datetime):
-            start_date = start_date.date()
-        self.start_date = start_date
+        if isinstance(pv_date, str):
+            pv_date = date.fromisoformat(pv_date)
+        elif isinstance(pv_date, datetime):
+            pv_date = pv_date.date()
+        self.pv_date = pv_date
  
-        self.start_time = f"{self.start_date} 00:00:00"
-        self.end_time = f"{self.start_date} 23:59:59"
+        self.start_time = f"{self.pv_date} 00:00:00"
+        self.end_time = f"{self.pv_date} 23:59:59"
  
     def main(self):
         # always check the database first, only missing stations are requested
-        existing = self.db.get_existing_stations(self.start_date)
+        existing = self.db.get_existing_stations(self.pv_date)
         fetched, skipped, failed = 0, 0, []
  
         for station in self.stations:
@@ -53,7 +53,7 @@ class PVGISApiCall:
                 if stored is not None and stored != peak_power:
                     logger.warning(
                         "Station %s: stored PV data for %s uses %s kWp, area now gives %s kWp. "
-                        "Stored data is kept.", station_id, self.start_date, stored, peak_power,
+                        "Stored data is kept.", station_id, self.pv_date, stored, peak_power,
                     )
                 continue
  
@@ -71,7 +71,7 @@ class PVGISApiCall:
  
         logger.info(
             "PV call for %s completed: %d fetched, %d already stored, %d failed.",
-            self.start_date, fetched, skipped, len(failed),
+            self.pv_date, fetched, skipped, len(failed),
         )
         if failed:
             logger.warning("Failed stations (retried on the next run): %s", ", ".join(failed))
@@ -95,18 +95,21 @@ class PVGISApiCall:
         )
         response.raise_for_status()
         raw_data = response.json()
-        if len(raw_data.get("power", [])) != HOURS_PER_DAY:
-            raise ValueError(
-                f"expected {HOURS_PER_DAY} hourly values, got {len(raw_data.get('power', []))}"
-            )
+        power = raw_data.get("power", [])
+        if len(power) != HOURS_PER_DAY:
+            raise ValueError(f"expected {HOURS_PER_DAY} hourly values, got {len(power)}")
+        missing = [hour for hour, value in enumerate(power) if value is None]
+        if missing:
+            self.db.store_banned_date(date=self.pv_date)
+            raise ValueError(f"PVGIS returned no value for hours {missing} on {self.pv_date}")
         return raw_data
  
     def build_rows(self, station_id: str, peak_power: int, raw_data: dict) -> tuple[list[dict], dict]:
-        midnight = datetime.combine(self.start_date, datetime.min.time())
+        midnight = datetime.combine(self.pv_date, datetime.min.time())
         power_rows = [
             {
                 "station_id": station_id,
-                "date": self.start_date,
+                "date": self.pv_date,
                 "ts": midnight + timedelta(hours=i),
                 "hour_offset_s": (i + 1) * 3600,
                 "peak_power": peak_power,
@@ -117,7 +120,7 @@ class PVGISApiCall:
         ]
         raw_row = {
             "station_id": station_id,
-            "date": self.start_date,
+            "date": self.pv_date,
             "response": json.dumps(raw_data),
         }
         return power_rows, raw_row

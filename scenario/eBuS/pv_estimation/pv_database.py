@@ -32,6 +32,12 @@ SCHEMA = [
         PRIMARY KEY (station_id)
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS banned_days (
+        date DATE NOT NULL,
+        PRIMARY KEY (date)
+    )
+    """,
 ]
 
 
@@ -156,5 +162,37 @@ class PVDatabase:
         except Exception:
             con.execute("ROLLBACK")
             raise
+        finally:
+            con.close()
+
+    def store_banned_date(self, date: date) -> None:
+        """Stores dates with incomplete PC data in the banned_days table."""
+        con = self._connect()
+        try:
+            con.execute(
+                """
+                INSERT INTO banned_days (date)
+                VALUES (?)
+                ON CONFLICT DO NOTHING
+                """,
+                [date]
+            )
+        finally:
+            con.close()
+
+    def get_banned_dates(self, month: int) -> set[date]:
+        """Return banned dates for the given month."""
+        con = self._connect()
+        try:
+            result = con.execute(
+                """
+                SELECT date
+                FROM banned_days
+                WHERE EXTRACT(MONTH FROM date) = ?
+                """,
+                [month]
+            ).fetchall()
+
+            return {row[0] for row in result}
         finally:
             con.close()

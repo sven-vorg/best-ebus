@@ -74,9 +74,8 @@ depot_total_power_factor = 222.0
 # Determines how strongly the battery output is compressed
 interval = 60 
 
-[photvoltaic_storage_configuration]
-# Sets the date for which PV data should be requested
-pv_start_date = 2024-08-22
+[photovoltaic_storage_configuration]
+month = "august"
 
 [energy_storage_system]
 # Each station's ESS = ess_factor * that station's Peak Power (kWh)
@@ -101,19 +100,18 @@ constant_power_intake = 1000
 energy_recuperation = 0.54
 
 [simulation]
-days = 5
-# Number of days * 86400 + buffer for delays, about 6600
-time = 438600
+days = 2
+traffic_density = 20
 
 [run_simulation_seeds]
 # SUMO configuration in scenario/sumo used for the simulation runs
-sumocfg = "e_berlin-bus_p.sumocfg"
+sumocfg = "e_berlin-bus_days.sumocfg"
 # No charging at the depot charging stations until every bus has left its start depot
 # (charging power 0, restored afterwards for the buses returning after operations)
 block_depot_charging_until_departure = true
 # Space-separated list of seeds to run the simulation with, e.g. "161".
 # A single "start:stop" token (no spaces) is also accepted as a range, e.g. "0:100".
 # uncomment to run the simulation once per seed instead of a single run; leave unset to disable
-seeds = "70 67 75 65 68"
+seeds = "70"
 # Number of simulation runs to perform in parallel
 threads = 5

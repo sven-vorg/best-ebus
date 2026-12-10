@@ -1,6 +1,5 @@
-# AI-generated code — 2026-11-01
 """Skript to create the charging stations provided by StationIdMatching.
- 
+
 Each charging station can carry a stationary energy storage and a PV energy source,
 which are simulated inside SUMO (MSStationaryEnergyStorage / MSEnergySourcePV).
 Both are configured through <param> children of the <chargingStation>:
@@ -13,26 +12,26 @@ Both are configured through <param> children of the <chargingStation>:
 """
 import datetime
 import logging
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
- 
+
 from lxml import etree
- 
+
 from pv_estimation.pv_database import PVDatabase
- 
+
 from .station_id_matching import Station
- 
+
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
- 
- 
+
+
 def format_value(value: float) -> str:
     """Write numbers without float noise, e.g. 67612.7717175 -> "67612.772", 0.0 -> "0"."""
     return f"{value:.3f}".rstrip("0").rstrip(".")
- 
- 
+
+
 class ChargingStations:
- 
+
     def __init__(
             self,
             stations: list[Station],
@@ -47,10 +46,8 @@ class ChargingStations:
             ses_drawTarget: float = 0.0,
             ses_drawPower: float = 0.0,
             pv_db_file: Path | None = None,
-            pv_date: date | None = None,
-            pv_days: int = 1,
+            pv_dates: list[date] | None = None,
             pv_factor: float = 1.0,
-            pv_energyValueList: list[float] | None = None,
             pv_timeFrame: int = 3600,
             ):
         """stations as provided by StationIdMatching, written to output_file (e_stations.add.xml).
@@ -60,10 +57,10 @@ class ChargingStations:
         Without both no storage is created, unless the station has PV data, then a storage
         of capacity 0 is created so the PV energy can be used directly.
         ses_drawPower is in W.
-        pv_db_file is the DuckDB written by PVGISApiCall (see pv_database.py), pv_date the first
-        simulated day and pv_days the number of simulated days. The 24 hourly PV energy values (Wh)
-        of every day are stitched together, so the list has 24 * pv_days values and starts
-        at 00:00 of pv_date.
+        pv_db_file is the DuckDB written by PVGISApiCall (see pv_database.py), pv_dates the
+        simulated days in simulation order (they need not be consecutive). The 24 hourly PV
+        energy values (Wh) of every date are stitched together, so the list has
+        24 * len(pv_dates) values and day i of the simulation uses pv_dates[i].
         pv_factor scales those PV values.
         pv_energyValueList, if given, is used for every station instead of the database values,
         e.g. for testing."""
@@ -73,57 +70,55 @@ class ChargingStations:
         self.TOTAL_POWER_FACTOR = total_power_factor
         self.ALLOW_DEPOT_CHARGING = allow_depot_charging
         self.DEPOT_TOTAL_POWER_FACTOR = depot_total_power_factor
- 
+
         if pv_factor < 0:
             raise ValueError("pv_factor must not be negative.")
         if pv_timeFrame <= 0:
             raise ValueError("pv_timeFrame must be positive.")
-        if pv_days < 1:
-            raise ValueError("pv_days must be at least 1.")
-        if (pv_db_file is None) != (pv_date is None):
-            raise ValueError("pv_db_file and pv_date must be given together.")
+        if (pv_db_file is None) != (pv_dates is None):
+            raise ValueError("pv_db_file and pv_dates must be given together.")
+        if pv_dates is not None and not pv_dates:
+            raise ValueError("pv_dates must contain at least one date.")
         self.ses_maximumStorageCapacity = ses_maximumStorageCapacity
         self.ses_factor = ses_factor
         self.ses_stateOfChargeStartUp = ses_stateOfChargeStartUp
         self.ses_drawTarget = ses_drawTarget # in % of Capacity
         self.ses_drawPower = ses_drawPower # in W
         self.pv_factor = pv_factor
-        self.pv_energyValueList = pv_energyValueList
         self.pv_timeFrame = pv_timeFrame
-        self.peak_power, self.pv_data = self.pv_lookup(pv_db_file, pv_date, pv_days)
- 
+        self.peak_power, self.pv_data = self.pv_lookup(pv_db_file, pv_dates)
+
     def pv_lookup(
-            self, pv_db_file: Path | None, pv_date: date | None, pv_days: int = 1
+            self, pv_db_file: Path | None, pv_dates: list[date] | None
     ) -> tuple[dict[str, float], dict[str, list[float]]]:
-        """Read the scaled PV data of pv_days consecutive days starting at pv_date and return
+        """Read the scaled PV data of every date in pv_dates and return
         ({station_id: peak_power (kWp)}, {station_id: [Wh per hour]}).
-        Each day contributes its 24 hourly values, so the hours run on from one day to the
-        next. Stations missing on any day get no PV data.
+        Each date contributes its 24 hourly values, appended in the given order.
+        Stations missing on any date get no PV data.
         Returns empty dicts if no database is given."""
-        if pv_db_file is None or pv_date is None:
+        if pv_db_file is None or pv_dates is None:
             return {}, {}
         if not Path(pv_db_file).exists():
             raise FileNotFoundError(f"PV database {pv_db_file} not found, run PVGISApiCall first.")
         database = PVDatabase(pv_db_file)
         station_ids = [station.id for station in self.stations]
- 
+
         peak_power: dict[str, float] = {}
         per_day: list[dict[str, list[float]]] = []
-        for offset in range(pv_days):
-            day = pv_date + timedelta(days=offset)
+        for i, day in enumerate(pv_dates):
             # raises a ValueError naming the day if the database has no data for it
             df = database.get_scaled_power(day, station_ids).set_index("station_id")
             df.index = df.index.astype(str)
- 
+
             day_peak_power = df["peak_power"].astype(float).to_dict()
-            if offset == 0:
+            if i == 0:
                 peak_power = day_peak_power
             else:
                 changed = [s for s, p in day_peak_power.items() if s in peak_power and p != peak_power[s]]
                 if changed:
-                    logger.warning("Peak power on %s differs from %s for stations %s, using the first day's.",
-                                   day, pv_date, ", ".join(changed))
- 
+                    logger.warning("Peak power on %s differs from %s for stations %s, using the first date's.",
+                                   day, pv_dates[0], ", ".join(changed))
+
             hour_columns = sorted((c for c in df.columns if c != "peak_power"), key=int)
             if len(hour_columns) != 24:
                 raise ValueError(f"PV data of {day} has {len(hour_columns)} hourly values, expected 24.")
@@ -131,18 +126,18 @@ class ChargingStations:
                 station_id: row.astype(float).tolist()
                 for station_id, row in df[hour_columns].iterrows()
             })
- 
+
         complete = set(per_day[0]).intersection(*per_day[1:])
         incomplete = set().union(*per_day) - complete
         if incomplete:
-            logger.warning("Stations %s lack PV data on some of the %s days from %s, they get no PV.",
-                           ", ".join(sorted(incomplete)), pv_days, pv_date)
+            logger.warning("Stations %s lack PV data on some of the %s dates, they get no PV.",
+                           ", ".join(sorted(incomplete)), len(pv_dates))
         pv_data = {
             station_id: [value for day_values in per_day for value in day_values[station_id]]
             for station_id in complete
         }
         return peak_power, pv_data
- 
+
     def storage_capacity(self, station_id: str) -> float | None:
         """Storage capacity (Wh) of a station or None if it has no storage."""
         if self.ses_maximumStorageCapacity is not None:
@@ -153,15 +148,13 @@ class ChargingStations:
                 return None
             return self.peak_power[station_id] * self.ses_factor * 1000
         return None
- 
+
     def pv_values(self, station_id: str) -> list[float] | None:
         """PV energy per time frame (Wh) of a station or None if it has no PV data."""
-        if self.pv_energyValueList is not None:
-            return self.pv_energyValueList
         if station_id not in self.pv_data:
             return None
         return [value * self.pv_factor for value in self.pv_data[station_id]]
- 
+
     def add_energy_params(self, charging_station: etree._Element):
         """Add the ses.* and pv.* params to a charging station element."""
         station_id = charging_station.get("id")
@@ -183,7 +176,7 @@ class ChargingStations:
             params["pv.timeFrame"] = str(self.pv_timeFrame)
         for key, value in params.items():
             etree.SubElement(charging_station, "param", key=key, value=value)
- 
+
     def charging_station_element(self, station: Station) -> etree._Element:
         """Create a <chargingStation> with its energy params, attributes set to None are left out."""
         if station.depot:
@@ -216,9 +209,9 @@ class ChargingStations:
         )
         self.add_energy_params(charging_station)
         return charging_station
- 
+
     def main(self):
- 
+
         # Create the root element
         additional = etree.Element(
             "additional",
@@ -228,15 +221,15 @@ class ChargingStations:
             etree.Comment(
                 f"Generated using {type(self).__name__} Skript on {str(datetime.datetime.now())}")
                 )
- 
+
         for station in self.stations:
             additional.append(self.charging_station_element(station))
- 
+
         with_storage = len(additional.findall("chargingStation/param[@key='ses.maximumStorageCapacity']"))
         with_pv = len(additional.findall("chargingStation/param[@key='pv.energyValueList']"))
         logger.info("Created %s charging stations, %s with storage, %s with PV.",
                     len(self.stations), with_storage, with_pv)
- 
+
         # Write the XML to a file
         tree = etree.ElementTree(additional)
         tree.write(
@@ -245,4 +238,3 @@ class ChargingStations:
             xml_declaration=True,
             encoding="UTF-8",
         )
- 

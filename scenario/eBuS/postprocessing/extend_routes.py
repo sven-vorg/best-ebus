@@ -29,7 +29,6 @@ class ExtendRoutes:
             for vtype in types:
                 arrivals = [r for r in lists["arrivals"] if r["type"] == vtype]
                 departures = [r for r in lists["departures"] if r["type"] == vtype]
-                print(f"--- {depot} / {vtype} ---")
                 pairs.extend(self.match_fifo_routes(arrivals, departures))
 
         # arriving id -> id of the route it is followed by
@@ -96,9 +95,6 @@ class ExtendRoutes:
                 f"{abs(len(arrivals) - len(departures))} route(s) stay unmatched")
 
         pairs = list(zip(arrivals, departures))
-        for arriving, leaving in pairs:
-            print(f"  {arriving['id']} ({arriving['arrives_depot']}) -> "
-                f"{leaving['id']} ({leaving['leaves_depot']})")
         return pairs
 
     def build_multiday_route(self, route_id: str, partner: dict, info: dict, days: int) -> etree._Element:

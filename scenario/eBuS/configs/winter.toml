@@ -74,9 +74,9 @@ depot_total_power_factor = 222.0
 # Determines how strongly the battery output is compressed
 interval = 60 
 
-[photvoltaic_storage_configuration]
+[photovoltaic_storage_configuration]
 # Sets the date for which PV data should be requested
-pv_start_date = 2024-02-22
+month = "february"
 
 [energy_storage_system]
 # Each station's ESS = ess_factor * that station's Peak Power (kWh)
@@ -99,6 +99,10 @@ efficiency = 0.95
 # constantPowerIntake param in sumo/electric/e_type.add.xml
 constant_power_intake = 5000
 energy_recuperation = 0.38
+
+[simulation]
+days = 5
+traffic_density = 20
 
 [run_simulation_seeds]
 # SUMO configuration in scenario/sumo used for the simulation runs
