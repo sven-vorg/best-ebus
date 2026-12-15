@@ -1,11 +1,11 @@
 """Run SUMO simulations via libsumo (or TraCI), one per job (scenario and seed), optionally with blocked depot charging.
- 
+
 The blocking itself lives in simulation.depot_charging_control; this module starts, steps and closes the simulations.
 A job carries everything its simulation needs, so the base sumocfg is never edited and jobs of different
 scenarios can run side by side in one process pool.
 """
 from __future__ import annotations
- 
+
 import logging
 import os
 import sys
@@ -13,27 +13,27 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping
- 
+
 from lxml import etree
- 
+
 # prefer the tools of the own SUMO build (with the stationary energy storage) over installed packages
 sys.path.insert(0, os.path.join(os.environ["SUMO_HOME"], "tools"))
 try:
     import libsumo as traci
 except ImportError:
     import traci
- 
+
 from simulation.depot_charging_control import block_until_buses_left, bus_ids
- 
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
- 
+
 # input lists of the sumocfg that a job can override -> command line option
 INPUT_OPTIONS = {"route-files": "--route-files", "additional-files": "--additional-files"}
- 
+
 JobKey = tuple[str, int]  # (scenario, seed)
- 
- 
+
+
 @dataclass(frozen=True)
 class Job:
     """One simulation: one seed of one scenario."""
@@ -46,20 +46,20 @@ class Job:
     output_prefix: Path                 # prepended to the name of every output file
     block_depot_charging: bool
     sumo_binary: str
- 
+
     @property
     def key(self) -> JobKey:
         return self.scenario, self.seed
- 
- 
+
+
 def parse_seeds(seeds: str) -> list[int]:
     """Seeds as space-separated list ("70 67 75") or as "start:stop" range ("0:100", stop excluded)."""
     if ":" in seeds:
         start, stop = map(int, seeds.split(":"))
         return list(range(start, stop))
     return [int(seed) for seed in seeds.split()]
- 
- 
+
+
 def overridden_inputs(sumocfg: Path, overrides: Mapping[str, Path]) -> dict[str, str]:
     """The route-files and additional-files lists of the sumocfg as command line options, with every entry whose
     file name is a key of overrides replaced by the given file (all paths absolute). Everything else the sumocfg
@@ -85,22 +85,25 @@ def overridden_inputs(sumocfg: Path, overrides: Mapping[str, Path]) -> dict[str,
     if unused:
         raise ValueError(f"{sorted(unused)} not found in route-files or additional-files of {sumocfg}")
     return options
- 
- 
+
+
 def build_command(job: Job) -> list[str]:
     """Command line for one simulation run."""
+    # SUMO inserts the prefix after the directory of each output file (the sumocfg directory for plain file names
+    # in the sumocfg), so an absolute prefix ends up appended to the sumocfg path: it has to be relative to it
+    prefix = Path(os.path.relpath(job.output_prefix, job.sumocfg.parent)).as_posix()
     cmd = [
         job.sumo_binary,
         "-c", str(job.sumocfg),
         "--seed", str(job.seed),
         "--end", str(job.end),
-        "--output-prefix", str(job.output_prefix),
+        "--output-prefix", prefix,
     ]
     for option, value in overridden_inputs(job.sumocfg, job.file_overrides).items():
         cmd += [option, value]
     return cmd
- 
- 
+
+
 def run(job: Job) -> float | None:
     """Run one simulation; the working directory is the directory of the sumocfg.
     Returns the time [s] at which the depot charging was restored, None without blocking."""
@@ -110,21 +113,21 @@ def run(job: Job) -> float | None:
     buses = bus_ids(job.vehicles_file) if job.block_depot_charging else set()
     job.output_prefix.parent.mkdir(parents=True, exist_ok=True)
     logger.info("%s: %s", label, " ".join(cmd))
- 
+
     os.chdir(job.sumocfg.parent)
     traci.start(cmd)
     end = traci.simulation.getEndTime()
- 
+
     restored_at = block_until_buses_left(buses, job.seed) if job.block_depot_charging else None
- 
+
     # rest of the simulation without any interaction
     if traci.simulation.getTime() < end:
         traci.simulationStep(end)
     traci.close()
     logger.info("%s: simulation finished.", label)
     return restored_at
- 
- 
+
+
 def run_jobs(jobs: list[Job], max_workers: int) -> tuple[dict[JobKey, float | None], dict[JobKey, Exception]]:
     """Run all jobs, up to max_workers in parallel (separate processes, as libsumo allows only one simulation
     per process; each job gets a fresh process). A failing job is logged, the other jobs still finish.
@@ -142,4 +145,3 @@ def run_jobs(jobs: list[Job], max_workers: int) -> tuple[dict[JobKey, float | No
                 logger.error("%s seed %s failed: %s", job.scenario, job.seed, e)
                 errors[job.key] = e
     return results, errors
- 

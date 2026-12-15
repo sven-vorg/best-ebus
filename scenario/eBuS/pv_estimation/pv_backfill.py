@@ -194,7 +194,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--year", type=int, required=True)
     parser.add_argument("--month", type=int, required=True, choices=range(1, 13), metavar="1-12")
-    parser.add_argument("--db", default="data/pv.duckdb", help="DuckDB file (default: %(default)s)")
+    parser.add_argument("--db", default="data/pv_ebus.duckdb", help="DuckDB file (default: %(default)s)")
     parser.add_argument("--stations", required=True, help="charging stations XML file")
     parser.add_argument(
         "--max-requests",

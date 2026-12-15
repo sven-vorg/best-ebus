@@ -57,7 +57,7 @@ TRAFFIC_NAME = "berlin_traffic.rou.xml"
 TYPE_TEMPLATE_FILE = ELECTRIC_DIR / TYPE_NAME
  
 # Traffic of the scenario: one-day source (relative to SUMO_DIR) and its multi-day versions
-DEFAULT_TRAFFIC_SOURCE = "berlin.rou.gz"
+DEFAULT_TRAFFIC_SOURCE = "berlin_traffic.rou.xml"
 EXTENDED_TRAFFIC_DIR = ELECTRIC_DIR / "extended_traffic"
  
  

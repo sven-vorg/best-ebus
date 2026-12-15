@@ -101,6 +101,8 @@ energy_recuperation = 0.54
 
 [simulation]
 days = 2
+
+[traffic]
 traffic_density = 20
 
 [run_simulation_seeds]
@@ -114,4 +116,4 @@ block_depot_charging_until_departure = true
 # uncomment to run the simulation once per seed instead of a single run; leave unset to disable
 seeds = "70"
 # Number of simulation runs to perform in parallel
-threads = 5
+threads = 1
