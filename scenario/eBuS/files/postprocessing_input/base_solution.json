@@ -13,7 +13,7 @@
             "busse_je_typ": {
               "Ebusco_12_525": 40,
               "Solaris_12_300": 34,
-              "Solaris_18_528": 143
+              "Solaris_18_700": 143
             },
             "bus_ids": [
               1001,
@@ -246,7 +246,7 @@
             "busse_je_typ": {
               "Ebusco_12_525": 31,
               "Solaris_12_300": 20,
-              "Solaris_18_528": 126
+              "Solaris_18_700": 126
             },
             "bus_ids": [
               1002,
@@ -4101,7 +4101,7 @@
     },
     {
       "bus_id": 3001,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5499,
@@ -4126,7 +4126,7 @@
     },
     {
       "bus_id": 3002,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1631,
@@ -4153,7 +4153,7 @@
     },
     {
       "bus_id": 3003,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2024,
@@ -4177,7 +4177,7 @@
     },
     {
       "bus_id": 3004,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3273,
@@ -4205,7 +4205,7 @@
     },
     {
       "bus_id": 3005,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4765,
@@ -4230,7 +4230,7 @@
     },
     {
       "bus_id": 3006,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5502,
@@ -4251,7 +4251,7 @@
     },
     {
       "bus_id": 3007,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1939,
@@ -4275,7 +4275,7 @@
     },
     {
       "bus_id": 3008,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1936,
@@ -4298,7 +4298,7 @@
     },
     {
       "bus_id": 3009,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3923,
@@ -4324,7 +4324,7 @@
     },
     {
       "bus_id": 3010,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1520,
@@ -4350,7 +4350,7 @@
     },
     {
       "bus_id": 3011,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3922,
@@ -4377,7 +4377,7 @@
     },
     {
       "bus_id": 3012,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1523,
@@ -4401,7 +4401,7 @@
     },
     {
       "bus_id": 3013,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4505,
@@ -4429,7 +4429,7 @@
     },
     {
       "bus_id": 3014,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6208,
@@ -4460,7 +4460,7 @@
     },
     {
       "bus_id": 3015,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3004,
@@ -4490,7 +4490,7 @@
     },
     {
       "bus_id": 3016,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5851,
@@ -4516,7 +4516,7 @@
     },
     {
       "bus_id": 3017,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6763,
@@ -4538,7 +4538,7 @@
     },
     {
       "bus_id": 3018,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1415,
@@ -4566,7 +4566,7 @@
     },
     {
       "bus_id": 3019,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         736,
@@ -4594,7 +4594,7 @@
     },
     {
       "bus_id": 3020,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6833,
@@ -4619,7 +4619,7 @@
     },
     {
       "bus_id": 3021,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         737,
@@ -4645,7 +4645,7 @@
     },
     {
       "bus_id": 3022,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2696,
@@ -4673,7 +4673,7 @@
     },
     {
       "bus_id": 3023,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2695,
@@ -4702,7 +4702,7 @@
     },
     {
       "bus_id": 3024,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7211,
@@ -4726,7 +4726,7 @@
     },
     {
       "bus_id": 3025,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         351,
@@ -4752,7 +4752,7 @@
     },
     {
       "bus_id": 3026,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         939,
@@ -4778,7 +4778,7 @@
     },
     {
       "bus_id": 3027,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5506,
@@ -4804,7 +4804,7 @@
     },
     {
       "bus_id": 3028,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4899,
@@ -4827,7 +4827,7 @@
     },
     {
       "bus_id": 3029,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6206,
@@ -4854,7 +4854,7 @@
     },
     {
       "bus_id": 3030,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6836,
@@ -4876,7 +4876,7 @@
     },
     {
       "bus_id": 3031,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3924,
@@ -4904,7 +4904,7 @@
     },
     {
       "bus_id": 3032,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2907,
@@ -4930,7 +4930,7 @@
     },
     {
       "bus_id": 3033,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7218,
@@ -4955,7 +4955,7 @@
     },
     {
       "bus_id": 3034,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3874,
@@ -4989,7 +4989,7 @@
     },
     {
       "bus_id": 3035,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7042,
@@ -5015,7 +5015,7 @@
     },
     {
       "bus_id": 3036,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3168,
@@ -5041,7 +5041,7 @@
     },
     {
       "bus_id": 3037,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6211,
@@ -5068,7 +5068,7 @@
     },
     {
       "bus_id": 3038,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3289,
@@ -5094,7 +5094,7 @@
     },
     {
       "bus_id": 3039,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1181,
@@ -5121,7 +5121,7 @@
     },
     {
       "bus_id": 3040,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6831,
@@ -5148,7 +5148,7 @@
     },
     {
       "bus_id": 3041,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4111,
@@ -5174,7 +5174,7 @@
     },
     {
       "bus_id": 3042,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3563,
@@ -5203,7 +5203,7 @@
     },
     {
       "bus_id": 3043,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1625,
@@ -5228,7 +5228,7 @@
     },
     {
       "bus_id": 3044,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5854,
@@ -5255,7 +5255,7 @@
     },
     {
       "bus_id": 3045,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2898,
@@ -5281,7 +5281,7 @@
     },
     {
       "bus_id": 3046,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6,
@@ -5309,7 +5309,7 @@
     },
     {
       "bus_id": 3047,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2025,
@@ -5335,7 +5335,7 @@
     },
     {
       "bus_id": 3048,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         637,
@@ -5359,7 +5359,7 @@
     },
     {
       "bus_id": 3049,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         462,
@@ -5383,7 +5383,7 @@
     },
     {
       "bus_id": 3050,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         848,
@@ -5408,7 +5408,7 @@
     },
     {
       "bus_id": 3051,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3925,
@@ -5438,7 +5438,7 @@
     },
     {
       "bus_id": 3052,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1623,
@@ -5463,7 +5463,7 @@
     },
     {
       "bus_id": 3053,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2123,
@@ -5489,7 +5489,7 @@
     },
     {
       "bus_id": 3054,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7215,
@@ -5514,7 +5514,7 @@
     },
     {
       "bus_id": 3055,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1728,
@@ -5541,7 +5541,7 @@
     },
     {
       "bus_id": 3056,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4907,
@@ -5567,7 +5567,7 @@
     },
     {
       "bus_id": 3057,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         74,
@@ -5592,7 +5592,7 @@
     },
     {
       "bus_id": 3058,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1729,
@@ -5618,7 +5618,7 @@
     },
     {
       "bus_id": 3059,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5274,
@@ -5643,7 +5643,7 @@
     },
     {
       "bus_id": 3060,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6938,
@@ -5668,7 +5668,7 @@
     },
     {
       "bus_id": 3061,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6837,
@@ -5691,7 +5691,7 @@
     },
     {
       "bus_id": 3062,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6829,
@@ -5717,7 +5717,7 @@
     },
     {
       "bus_id": 3063,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7216,
@@ -5742,7 +5742,7 @@
     },
     {
       "bus_id": 3064,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3818,
@@ -5772,7 +5772,7 @@
     },
     {
       "bus_id": 3065,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1309,
@@ -5799,7 +5799,7 @@
     },
     {
       "bus_id": 3066,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3167,
@@ -5827,7 +5827,7 @@
     },
     {
       "bus_id": 3067,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5090,
@@ -5851,7 +5851,7 @@
     },
     {
       "bus_id": 3068,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7206,
@@ -5875,7 +5875,7 @@
     },
     {
       "bus_id": 3069,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3816,
@@ -5906,7 +5906,7 @@
     },
     {
       "bus_id": 3070,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5273,
@@ -5937,7 +5937,7 @@
     },
     {
       "bus_id": 3071,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2531,
@@ -5963,7 +5963,7 @@
     },
     {
       "bus_id": 3072,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3006,
@@ -5993,7 +5993,7 @@
     },
     {
       "bus_id": 3073,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2231,
@@ -6019,7 +6019,7 @@
     },
     {
       "bus_id": 3074,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         633,
@@ -6047,7 +6047,7 @@
     },
     {
       "bus_id": 3075,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5091,
@@ -6072,7 +6072,7 @@
     },
     {
       "bus_id": 3076,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3382,
@@ -6105,7 +6105,7 @@
     },
     {
       "bus_id": 3077,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3625,
@@ -6132,7 +6132,7 @@
     },
     {
       "bus_id": 3078,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5850,
@@ -6162,7 +6162,7 @@
     },
     {
       "bus_id": 3079,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3274,
@@ -6189,7 +6189,7 @@
     },
     {
       "bus_id": 3080,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1626,
@@ -6216,7 +6216,7 @@
     },
     {
       "bus_id": 3081,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2591,
@@ -6248,7 +6248,7 @@
     },
     {
       "bus_id": 3082,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4762,
@@ -6274,7 +6274,7 @@
     },
     {
       "bus_id": 3083,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1832,
@@ -6303,7 +6303,7 @@
     },
     {
       "bus_id": 3084,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5,
@@ -6327,7 +6327,7 @@
     },
     {
       "bus_id": 3085,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1837,
@@ -6358,7 +6358,7 @@
     },
     {
       "bus_id": 3086,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1318,
@@ -6379,7 +6379,7 @@
     },
     {
       "bus_id": 3087,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         937,
@@ -6399,7 +6399,7 @@
     },
     {
       "bus_id": 3088,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4161,
@@ -6435,7 +6435,7 @@
     },
     {
       "bus_id": 3089,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7054,
@@ -6460,7 +6460,7 @@
     },
     {
       "bus_id": 3090,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3566,
@@ -6490,7 +6490,7 @@
     },
     {
       "bus_id": 3091,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6214,
@@ -6516,7 +6516,7 @@
     },
     {
       "bus_id": 3092,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4620,
@@ -6542,7 +6542,7 @@
     },
     {
       "bus_id": 3093,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1943,
@@ -6567,7 +6567,7 @@
     },
     {
       "bus_id": 3094,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3817,
@@ -6610,7 +6610,7 @@
     },
     {
       "bus_id": 3095,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5277,
@@ -6632,7 +6632,7 @@
     },
     {
       "bus_id": 3096,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1313,
@@ -6658,7 +6658,7 @@
     },
     {
       "bus_id": 3097,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6753,
@@ -6684,7 +6684,7 @@
     },
     {
       "bus_id": 3098,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1937,
@@ -6711,7 +6711,7 @@
     },
     {
       "bus_id": 3099,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6212,
@@ -6739,7 +6739,7 @@
     },
     {
       "bus_id": 3100,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3171,
@@ -6763,7 +6763,7 @@
     },
     {
       "bus_id": 3101,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6205,
@@ -6792,7 +6792,7 @@
     },
     {
       "bus_id": 3102,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3722,
@@ -6821,7 +6821,7 @@
     },
     {
       "bus_id": 3103,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         735,
@@ -6849,7 +6849,7 @@
     },
     {
       "bus_id": 3104,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         739,
@@ -6876,7 +6876,7 @@
     },
     {
       "bus_id": 3105,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5089,
@@ -6900,7 +6900,7 @@
     },
     {
       "bus_id": 3106,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6436,
@@ -6939,7 +6939,7 @@
     },
     {
       "bus_id": 3107,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         838,
@@ -6965,7 +6965,7 @@
     },
     {
       "bus_id": 3108,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1836,
@@ -6988,7 +6988,7 @@
     },
     {
       "bus_id": 3109,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         942,
@@ -7013,7 +7013,7 @@
     },
     {
       "bus_id": 3110,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4070,
@@ -7039,7 +7039,7 @@
     },
     {
       "bus_id": 3111,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1940,
@@ -7066,7 +7066,7 @@
     },
     {
       "bus_id": 3112,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6673,
@@ -7092,7 +7092,7 @@
     },
     {
       "bus_id": 3113,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         839,
@@ -7117,7 +7117,7 @@
     },
     {
       "bus_id": 3114,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3627,
@@ -7145,7 +7145,7 @@
     },
     {
       "bus_id": 3115,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5723,
@@ -7169,7 +7169,7 @@
     },
     {
       "bus_id": 3116,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3278,
@@ -7196,7 +7196,7 @@
     },
     {
       "bus_id": 3117,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2223,
@@ -7229,7 +7229,7 @@
     },
     {
       "bus_id": 3118,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2692,
@@ -7258,7 +7258,7 @@
     },
     {
       "bus_id": 3119,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         349,
@@ -7281,7 +7281,7 @@
     },
     {
       "bus_id": 3120,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         245,
@@ -7308,7 +7308,7 @@
     },
     {
       "bus_id": 3121,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5510,
@@ -7333,7 +7333,7 @@
     },
     {
       "bus_id": 3122,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6322,
@@ -7360,7 +7360,7 @@
     },
     {
       "bus_id": 3123,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1056,
@@ -7382,7 +7382,7 @@
     },
     {
       "bus_id": 3124,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5513,
@@ -7406,7 +7406,7 @@
     },
     {
       "bus_id": 3125,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1180,
@@ -7431,7 +7431,7 @@
     },
     {
       "bus_id": 3126,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1185,
@@ -7454,7 +7454,7 @@
     },
     {
       "bus_id": 3127,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         847,
@@ -7479,7 +7479,7 @@
     },
     {
       "bus_id": 3128,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2117,
@@ -7506,7 +7506,7 @@
     },
     {
       "bus_id": 3129,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6828,
@@ -7533,7 +7533,7 @@
     },
     {
       "bus_id": 3130,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1519,
@@ -7563,7 +7563,7 @@
     },
     {
       "bus_id": 3131,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3007,
@@ -7591,7 +7591,7 @@
     },
     {
       "bus_id": 3132,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2532,
@@ -7621,7 +7621,7 @@
     },
     {
       "bus_id": 3133,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2693,
@@ -7648,7 +7648,7 @@
     },
     {
       "bus_id": 3134,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4906,
@@ -7674,7 +7674,7 @@
     },
     {
       "bus_id": 3135,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3869,
@@ -7703,7 +7703,7 @@
     },
     {
       "bus_id": 3136,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1935,
@@ -7733,7 +7733,7 @@
     },
     {
       "bus_id": 3137,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2330,
@@ -7763,7 +7763,7 @@
     },
     {
       "bus_id": 3138,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5493,
@@ -7788,7 +7788,7 @@
     },
     {
       "bus_id": 3139,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4005,
@@ -7814,7 +7814,7 @@
     },
     {
       "bus_id": 3140,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6839,
@@ -7838,7 +7838,7 @@
     },
     {
       "bus_id": 3141,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6840,
@@ -7865,7 +7865,7 @@
     },
     {
       "bus_id": 3142,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6943,
@@ -7890,7 +7890,7 @@
     },
     {
       "bus_id": 3143,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         638,
@@ -7916,7 +7916,7 @@
     },
     {
       "bus_id": 3144,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         844,
@@ -7943,7 +7943,7 @@
     },
     {
       "bus_id": 3145,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2530,
@@ -7971,7 +7971,7 @@
     },
     {
       "bus_id": 3146,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2124,
@@ -8000,7 +8000,7 @@
     },
     {
       "bus_id": 3147,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         76,
@@ -8026,7 +8026,7 @@
     },
     {
       "bus_id": 3148,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7220,
@@ -8052,7 +8052,7 @@
     },
     {
       "bus_id": 3149,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2387,
@@ -8077,7 +8077,7 @@
     },
     {
       "bus_id": 3150,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1311,
@@ -8102,7 +8102,7 @@
     },
     {
       "bus_id": 3151,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2127,
@@ -8127,7 +8127,7 @@
     },
     {
       "bus_id": 3152,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         143,
@@ -8153,7 +8153,7 @@
     },
     {
       "bus_id": 3153,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3442,
@@ -8182,7 +8182,7 @@
     },
     {
       "bus_id": 3154,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7213,
@@ -8206,7 +8206,7 @@
     },
     {
       "bus_id": 3155,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6092,
@@ -8234,7 +8234,7 @@
     },
     {
       "bus_id": 3156,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5263,
@@ -8258,7 +8258,7 @@
     },
     {
       "bus_id": 3157,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2131,
@@ -8283,7 +8283,7 @@
     },
     {
       "bus_id": 3158,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6672,
@@ -8306,7 +8306,7 @@
     },
     {
       "bus_id": 3159,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7210,
@@ -8332,7 +8332,7 @@
     },
     {
       "bus_id": 3160,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3282,
@@ -8359,7 +8359,7 @@
     },
     {
       "bus_id": 3161,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6754,
@@ -8384,7 +8384,7 @@
     },
     {
       "bus_id": 3162,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7060,
@@ -8410,7 +8410,7 @@
     },
     {
       "bus_id": 3163,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6830,
@@ -8440,7 +8440,7 @@
     },
     {
       "bus_id": 3164,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2902,
@@ -8468,7 +8468,7 @@
     },
     {
       "bus_id": 3165,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4507,
@@ -8495,7 +8495,7 @@
     },
     {
       "bus_id": 3166,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5964,
@@ -8523,7 +8523,7 @@
     },
     {
       "bus_id": 3167,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3624,
@@ -8555,7 +8555,7 @@
     },
     {
       "bus_id": 3168,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4913,
@@ -8578,7 +8578,7 @@
     },
     {
       "bus_id": 3169,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6561,
@@ -8615,7 +8615,7 @@
     },
     {
       "bus_id": 3170,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3626,
@@ -8640,7 +8640,7 @@
     },
     {
       "bus_id": 3171,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3165,
@@ -8669,7 +8669,7 @@
     },
     {
       "bus_id": 3172,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2596,
@@ -8696,7 +8696,7 @@
     },
     {
       "bus_id": 3173,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         405,
@@ -8723,7 +8723,7 @@
     },
     {
       "bus_id": 3174,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2793,
@@ -8750,7 +8750,7 @@
     },
     {
       "bus_id": 3175,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6937,
@@ -8780,7 +8780,7 @@
     },
     {
       "bus_id": 3177,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5085,
@@ -8808,7 +8808,7 @@
     },
     {
       "bus_id": 3178,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3084,
@@ -8832,7 +8832,7 @@
     },
     {
       "bus_id": 3179,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7059,
@@ -8858,7 +8858,7 @@
     },
     {
       "bus_id": 3180,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2903,
@@ -8886,7 +8886,7 @@
     },
     {
       "bus_id": 3181,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3280,
@@ -8912,7 +8912,7 @@
     },
     {
       "bus_id": 3182,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4904,
@@ -8935,7 +8935,7 @@
     },
     {
       "bus_id": 3183,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7051,
@@ -8962,7 +8962,7 @@
     },
     {
       "bus_id": 3184,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1934,
@@ -8987,7 +8987,7 @@
     },
     {
       "bus_id": 3185,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         547,
@@ -9015,7 +9015,7 @@
     },
     {
       "bus_id": 3186,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1515,
@@ -9039,7 +9039,7 @@
     },
     {
       "bus_id": 3187,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5849,
@@ -9065,7 +9065,7 @@
     },
     {
       "bus_id": 3188,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7061,
@@ -9088,7 +9088,7 @@
     },
     {
       "bus_id": 3189,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1528,
@@ -9119,7 +9119,7 @@
     },
     {
       "bus_id": 3190,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1938,
@@ -9147,7 +9147,7 @@
     },
     {
       "bus_id": 3191,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4068,
@@ -9178,7 +9178,7 @@
     },
     {
       "bus_id": 3192,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         636,
@@ -9205,7 +9205,7 @@
     },
     {
       "bus_id": 3193,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3383,
@@ -9241,7 +9241,7 @@
     },
     {
       "bus_id": 3194,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2897,
@@ -9269,7 +9269,7 @@
     },
     {
       "bus_id": 3195,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1414,
@@ -9295,7 +9295,7 @@
     },
     {
       "bus_id": 3196,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4912,
@@ -9316,7 +9316,7 @@
     },
     {
       "bus_id": 3197,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1418,
@@ -9340,7 +9340,7 @@
     },
     {
       "bus_id": 3198,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7207,
@@ -9366,7 +9366,7 @@
     },
     {
       "bus_id": 3199,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5500,
@@ -9392,7 +9392,7 @@
     },
     {
       "bus_id": 3200,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3441,
@@ -9426,7 +9426,7 @@
     },
     {
       "bus_id": 3201,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1188,
@@ -9452,7 +9452,7 @@
     },
     {
       "bus_id": 3202,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6942,
@@ -9479,7 +9479,7 @@
     },
     {
       "bus_id": 3203,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6936,
@@ -9508,7 +9508,7 @@
     },
     {
       "bus_id": 3204,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         244,
@@ -9534,7 +9534,7 @@
     },
     {
       "bus_id": 3205,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2899,
@@ -9564,7 +9564,7 @@
     },
     {
       "bus_id": 3206,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3279,
@@ -9590,7 +9590,7 @@
     },
     {
       "bus_id": 3207,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4158,
@@ -9618,7 +9618,7 @@
     },
     {
       "bus_id": 3208,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1517,
@@ -9648,7 +9648,7 @@
     },
     {
       "bus_id": 3209,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2443,
@@ -9669,7 +9669,7 @@
     },
     {
       "bus_id": 3210,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6832,
@@ -9697,7 +9697,7 @@
     },
     {
       "bus_id": 3211,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1730,
@@ -9728,7 +9728,7 @@
     },
     {
       "bus_id": 3212,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5507,
@@ -9753,7 +9753,7 @@
     },
     {
       "bus_id": 3213,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6437,
@@ -9784,7 +9784,7 @@
     },
     {
       "bus_id": 3214,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7050,
@@ -9808,7 +9808,7 @@
     },
     {
       "bus_id": 3215,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2792,
@@ -9839,7 +9839,7 @@
     },
     {
       "bus_id": 3216,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6755,
@@ -9866,7 +9866,7 @@
     },
     {
       "bus_id": 3217,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7046,
@@ -9891,7 +9891,7 @@
     },
     {
       "bus_id": 3218,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6210,
@@ -9915,7 +9915,7 @@
     },
     {
       "bus_id": 3219,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7052,
@@ -9939,7 +9939,7 @@
     },
     {
       "bus_id": 3220,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1941,
@@ -9968,7 +9968,7 @@
     },
     {
       "bus_id": 3221,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2456,
@@ -9995,7 +9995,7 @@
     },
     {
       "bus_id": 3222,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7045,
@@ -10025,7 +10025,7 @@
     },
     {
       "bus_id": 3223,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         738,
@@ -10053,7 +10053,7 @@
     },
     {
       "bus_id": 3224,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4758,
@@ -10081,7 +10081,7 @@
     },
     {
       "bus_id": 3225,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2906,
@@ -10108,7 +10108,7 @@
     },
     {
       "bus_id": 3226,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         842,
@@ -10134,7 +10134,7 @@
     },
     {
       "bus_id": 3227,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6327,
@@ -10159,7 +10159,7 @@
     },
     {
       "bus_id": 3228,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1835,
@@ -10188,7 +10188,7 @@
     },
     {
       "bus_id": 3229,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2129,
@@ -10214,7 +10214,7 @@
     },
     {
       "bus_id": 3230,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1,
@@ -10238,7 +10238,7 @@
     },
     {
       "bus_id": 3231,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4510,
@@ -10263,7 +10263,7 @@
     },
     {
       "bus_id": 3232,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1727,
@@ -10291,7 +10291,7 @@
     },
     {
       "bus_id": 3233,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3281,
@@ -10317,7 +10317,7 @@
     },
     {
       "bus_id": 3234,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         845,
@@ -10340,7 +10340,7 @@
     },
     {
       "bus_id": 3235,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5725,
@@ -10366,7 +10366,7 @@
     },
     {
       "bus_id": 3236,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6940,
@@ -10392,7 +10392,7 @@
     },
     {
       "bus_id": 3237,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         344,
@@ -10420,7 +10420,7 @@
     },
     {
       "bus_id": 3238,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3562,
@@ -10457,7 +10457,7 @@
     },
     {
       "bus_id": 3239,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2470,
@@ -10486,7 +10486,7 @@
     },
     {
       "bus_id": 3240,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2896,
@@ -10512,7 +10512,7 @@
     },
     {
       "bus_id": 3241,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         7048,
@@ -10535,7 +10535,7 @@
     },
     {
       "bus_id": 3242,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         635,
@@ -10564,7 +10564,7 @@
     },
     {
       "bus_id": 3243,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         734,
@@ -10593,7 +10593,7 @@
     },
     {
       "bus_id": 3244,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2386,
@@ -10624,7 +10624,7 @@
     },
     {
       "bus_id": 3245,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3719,
@@ -10653,7 +10653,7 @@
     },
     {
       "bus_id": 3246,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1634,
@@ -10681,7 +10681,7 @@
     },
     {
       "bus_id": 3248,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3725,
@@ -10708,7 +10708,7 @@
     },
     {
       "bus_id": 3250,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3964,
@@ -10735,7 +10735,7 @@
     },
     {
       "bus_id": 3251,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         463,
@@ -10763,7 +10763,7 @@
     },
     {
       "bus_id": 3252,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2904,
@@ -10794,7 +10794,7 @@
     },
     {
       "bus_id": 3253,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2908,
@@ -10821,7 +10821,7 @@
     },
     {
       "bus_id": 3254,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         631,
@@ -10849,7 +10849,7 @@
     },
     {
       "bus_id": 3255,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6209,
@@ -10875,7 +10875,7 @@
     },
     {
       "bus_id": 3256,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         5080,
@@ -10898,7 +10898,7 @@
     },
     {
       "bus_id": 3257,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1319,
@@ -10921,7 +10921,7 @@
     },
     {
       "bus_id": 3258,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         841,
@@ -10951,7 +10951,7 @@
     },
     {
       "bus_id": 3259,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3005,
@@ -10986,7 +10986,7 @@
     },
     {
       "bus_id": 3261,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2905,
@@ -11012,7 +11012,7 @@
     },
     {
       "bus_id": 3262,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3628,
@@ -11037,7 +11037,7 @@
     },
     {
       "bus_id": 3263,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         1733,
@@ -11065,7 +11065,7 @@
     },
     {
       "bus_id": 3264,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4067,
@@ -11096,7 +11096,7 @@
     },
     {
       "bus_id": 3266,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         744,
@@ -11123,7 +11123,7 @@
     },
     {
       "bus_id": 3267,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         346,
@@ -11151,7 +11151,7 @@
     },
     {
       "bus_id": 3268,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         6329,
@@ -11173,7 +11173,7 @@
     },
     {
       "bus_id": 3269,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         464,
@@ -11209,7 +11209,7 @@
     },
     {
       "bus_id": 3270,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         3,
@@ -11234,7 +11234,7 @@
     },
     {
       "bus_id": 3273,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4071,
@@ -11257,7 +11257,7 @@
     },
     {
       "bus_id": 3274,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         4160,
@@ -11295,7 +11295,7 @@
     },
     {
       "bus_id": 3277,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         149,
@@ -11323,7 +11323,7 @@
     },
     {
       "bus_id": 3278,
-      "bus_type_name": "Solaris_18_528",
+      "bus_type_name": "Solaris_18_700",
       "period": 1,
       "trip_sequence": [
         2,

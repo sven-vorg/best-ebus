@@ -1,7 +1,8 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <additional>
  <vType id="Ebusco2.2electric12m" vClass="bus" guiShape="bus" length="1.0" color="yellow" sigma="0.5" emissionClass="Energy/unknown" mass="12850" timeToTeleport="-1">                                        <!-- Sigma 0.0 means perfect drivers, maybe worth changing, Overrides Option TimeToTeleport from Main Config-->
-        <param key="frontSurfaceArea" value="8.29"/>      
+        <param key="friendly_name" value="Ebusco_12_525"/>          <!-- bus_type_name of this type in the optimizer's solution -->
+        <param key="frontSurfaceArea" value="8.29"/>
         <param key="airDragCoefficient" value="0.6"/>              
         <param key="rotatingMass" value="100"/>                      
         <param key="radialDragCoefficient" value="0.5"/>            
@@ -25,8 +26,9 @@
         <param key="device.stationfinder.rescueAction" value="remove"/>
     </vType>
 
-    <vType id="SolarisUrbino18electric" vClass="bus" guiShape="bus/flexible" length="1.5" color="blue" sigma="0.5" emissionClass="Energy/unknown" mass="30000" timeToTeleport="-1"> 
-        <param key="frontSurfaceArea" value="8.415"/>      
+    <vType id="SolarisUrbino18electric" vClass="bus" guiShape="bus/flexible" length="1.5" color="blue" sigma="0.5" emissionClass="Energy/unknown" mass="30000" timeToTeleport="-1">
+        <param key="friendly_name" value="Solaris_18_700"/>
+        <param key="frontSurfaceArea" value="8.415"/>
         <param key="airDragCoefficient" value="0.6"/>              
         <param key="rotatingMass" value="100"/>                      
         <param key="radialDragCoefficient" value="0.5"/>            
@@ -49,8 +51,9 @@
         <param key="device.stationfinder.rescueAction" value="remove"/>
     </vType>
 
-    <vType id="SolarisUrbino12electric" vClass="bus" guiShape="bus" length="1.0" color="green" sigma="0.5" emissionClass="Energy/unknown" mass="12850" timeToTeleport="-1">           
-        <param key="frontSurfaceArea" value="8.415"/>      
+    <vType id="SolarisUrbino12electric" vClass="bus" guiShape="bus" length="1.0" color="green" sigma="0.5" emissionClass="Energy/unknown" mass="12850" timeToTeleport="-1">
+        <param key="friendly_name" value="Solaris_12_300"/>
+        <param key="frontSurfaceArea" value="8.415"/>
         <param key="airDragCoefficient" value="0.6"/>              
         <param key="rotatingMass" value="100"/>                      
         <param key="radialDragCoefficient" value="0.5"/>            
