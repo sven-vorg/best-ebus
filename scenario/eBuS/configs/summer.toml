@@ -69,11 +69,6 @@ allow_depot_charging = true
 # Determines how many buses may charge at a depot simultaneously.
 depot_total_power_factor = 222.0
 
-[aggregate_battery]
-# Seconds of an aggregation step
-# Determines how strongly the battery output is compressed
-interval = 60 
-
 [photovoltaic_storage_configuration]
 month = "august"
 
@@ -115,5 +110,3 @@ block_depot_charging_until_departure = true
 # A single "start:stop" token (no spaces) is also accepted as a range, e.g. "0:100".
 # uncomment to run the simulation once per seed instead of a single run; leave unset to disable
 seeds = "70"
-# Number of simulation runs to perform in parallel
-threads = 1
