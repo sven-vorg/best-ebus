@@ -1,6 +1,8 @@
 # Scenario/preprocessing
-Scripts in *preprocessing* are used to create text files used as input for a solving heuristic. 
-The six scripts are introduced in order of operations.
+Scripts in *preprocessing* derive from the network and the bus routes of BeST what the simulation needs for the lines of a scenario: the bus stops with coordinates, the routes of the lines trimmed to their first and last stop, and the deadheads between all end stops and depots. They run in phase 1 of every [ebus_main](./ebus_main_doc.md) call, once per scenario; the network is loaded once and shared.
+The input files of the optimization (the heuristic) are written by a separate tool, [optimizer_input.py](#optimizer-input).
+
+The results go to the scenario's folders (default *scenario/eBuS/files/scenarios/<scenario>/* and *scenario/sumo/electric/<scenario>/*, see `EBUS_WORK_DIR`).
 
 ```mermaid
 flowchart TB
@@ -21,6 +23,8 @@ flowchart TB
         n29 --> n32
         n34["heuristic_preprocessing.py"]:::py
         n29 --> n34
+        n36["optimizer_input.py"]:::py
+        n29 --> n36
     classDef root fill:#d9e8ff,stroke:#3b6fb6,color:#111,font-weight:bold
     classDef folder fill:#eef3f8,stroke:#7a8ea6,color:#222
     classDef py fill:#e6f4e6,stroke:#4d9a4d,color:#222
@@ -28,8 +32,7 @@ flowchart TB
 ```
 
 ## Coordinate Calculator
-This is a very simple script, which only needs to be run whenever a new bus stop is added to the scenario definition.
-The *coordinate_calculator* takes a .net.xml file and a .add.xml file containing **bus stops** and uses the function **positionAtShapeOffset** provided by sumolib to calculate the real-world coordinates, which are then added to the stops under the **coordinate** attribute.
+The *coordinate_calculator* copies *sumo/berlin_bus_stops.add.xml* and adds the real-world coordinates of every bus stop as a `<param key="coordinates" value="lon,lat"/>`. The position is the middle of the stop on its lane (between *startPos* and *endPos*), converted with sumolib (**positionAtShapeOffset**, **convertXY2LonLat**). The copy, *e_bus_stops.add.xml* in the scenario's SUMO folder, is the bus stops file SUMO loads and the source of the charging stations' coordinates for the [PV estimation](./pv_estimation_doc.md). *berlin_bus_stops.add.xml* is only read here; further params of the bus stops can be added in the copy.
 
 ```mermaid
 classDiagram
@@ -46,7 +49,8 @@ classDiagram
 ```
 
 ## Filter Lines
-The *filter_lines* script creates a copy of the .rou.xml file and removes every route and flow not found in the *[heuristic_preprocessing.lines]* table of *ebus_config.toml*. Additionally, an .add.xml file with the stops corresponding to the routes is read to get human-readable names of departure and arrival stations. This operation creates a *to* and *from* for each route and calculates the number of required repetitions and period intervals from the corresponding flows. These parameters gathered from the .xml files are then combined into a *trips.txt* file from routes and flows of each line. 
+The *filter_lines* script reads *berlin_bus.rou.xml* and keeps only the routes of the lines in the *[heuristic_preprocessing.lines]* table of the scenario config; all flows are removed, as eBuS uses persistent vehicles instead of BeST's flows. From the flows it calculates, per route, the period and the number of trips per day.
+For the optimization, `write_trips` turns these into *trips_best.txt* (one row per trip with start and end stop, their names and coordinates, departure and arrival); the simulation itself does not use that file.
 
 ```mermaid
 classDiagram
@@ -69,6 +73,9 @@ classDiagram
     }
 ```
 
+## Termination Points
+The *termination_points* script collects the first and last stop of every remaining route, plus the bus stop `bs_<depot>` of every depot of the lines. These are the points between which deadheads are needed. In the pipeline they stay in memory; for the optimization they are written to *termination_points.txt*.
+
 ## Cut Lines
 
 The *cut_lines* script again is very simple and does as its name suggests. It cuts all edges before the first occurrence of the departure station and after the last occurrence of the arrival station. This is necessary as buses may perform undesired circling back operations, drive to unmarked waiting spots, or perform a simulation exiting route in the original GTFS data used by BeSt.
@@ -86,7 +93,9 @@ classDiagram
 ```
 
 ## Deadhead Calculator
-The *deadhead_calculator* picks up where the routes were left after cutting and filtering, calculating the timings between all possible termination points based upon the used network itself, and appends these to the route file. They are named using the following format: "route{FromStopId}_{ToStopId}".
+The *deadhead_calculator* picks up where the routes were left after cutting and filtering. For every pair of termination points it calculates the fastest path in the network (sumolib **getFastestPath**) and
+- appends it as a route named "{FromStopId}_{ToStopId}" to the trimmed routes, written as *e_preprocessed_routes.rou.xml*, from which all bus routes are later assembled;
+- writes its run time to *deadhead_times.txt* (`FromStopID;ToStopID;RunTime`, seconds), used by the [postprocessing](./postprocessing_doc.md) and as input of the optimization.
 
 ```mermaid
 classDiagram
@@ -103,7 +112,7 @@ classDiagram
 ```
 
 ## Heuristic Preprocessing
-*heuristic_preprocessing.py* is a wrapper for all other scripts in the *preprocessing* directory, performing the functions calls in order.
+*heuristic_preprocessing.py* runs the scripts above in order: coordinates, filter, termination points, cut, deadheads. It gets the loaded network from its caller. The depots are those named in the config's *lines* (`line_depots`); there is no separate list.
 
 ```mermaid
 classDiagram
@@ -119,6 +128,13 @@ classDiagram
         +__init__(routes_file, stations_file, network_file, selected_lines, termination_points, depots, output_dir)
         +main()
     }
+```
+
+## Optimizer Input
+*optimizer_input.py* writes the input files of the optimization for the lines of a scenario config, into *files/scenarios/<scenario>/*: *trips_best.txt*, *termination_points.txt* and *deadhead_times.txt* (plus the preprocessing files above). It is not part of the simulation pipeline.
+
+```
+python preprocessing/optimizer_input.py summer
 ```
 
 Next Chapter [Scenario/postprocessing](./postprocessing_doc.md).

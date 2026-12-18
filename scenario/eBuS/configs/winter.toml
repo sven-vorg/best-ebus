@@ -3,7 +3,6 @@
 [main]
 
 [heuristic_preprocessing]
-depots = ["cicerostrasse", "muellerstrasse"]
 
 # Depot / vehicle-type assignment per line (formerly depot_line_type.csv).
 # line = [depot, type]
@@ -109,4 +108,4 @@ block_depot_charging_until_departure = true
 # Space-separated list of seeds to run the simulation with, e.g. "161".
 # A single "start:stop" token (no spaces) is also accepted as a range, e.g. "0:100".
 # uncomment to run the simulation once per seed instead of a single run; leave unset to disable
-seeds = "70 67 75 65 68"
+seeds = "70"

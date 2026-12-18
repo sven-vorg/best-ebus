@@ -3,7 +3,6 @@
 [main]
 
 [heuristic_preprocessing]
-depots = ["cicerostrasse", "muellerstrasse"]
 
 # Depot / vehicle-type assignment per line (formerly depot_line_type.csv).
 # line = [depot, type]
@@ -95,7 +94,7 @@ constant_power_intake = 1000
 energy_recuperation = 0.54
 
 [simulation]
-days = 2
+days = 5
 
 [traffic]
 traffic_density = 20

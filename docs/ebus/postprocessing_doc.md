@@ -1,6 +1,6 @@
 # Scenario/postprocessing
 
-Scripts in *postprocessing* take a solution in a specific format to then build fully realised vehicles and their routes from the previously defined trips.
+Scripts in *postprocessing* take the solution of the optimization and build from it, and from the [preprocessing](./preprocessing_doc.md) results, every SUMO input of a scenario: charging stations, vehicles, their routes over all simulated days, vehicle types and the background traffic. [ebus_main](./ebus_main_doc.md) calls them in phases 1 and 3; the files go to the scenario's SUMO folder (default *scenario/sumo/electric/<scenario>/*).
 
 ```mermaid
 flowchart TB
@@ -11,13 +11,21 @@ flowchart TB
     n1 --> n2
     n24("postprocessing/"):::folder
     n2 --> n24
-    n25["build_routes.py"]:::py
-    n24 --> n25
+    n20["scenario_inputs.py"]:::py
+    n24 --> n20
+    n21["station_id_matching.py"]:::py
+    n24 --> n21
+    n27["build_charging_stations.py"]:::py
+    n24 --> n27
     n26["build_vehicles.py"]:::py
     n24 --> n26
-    n27["charging_stations.py"]:::py
-    n24 --> n27
-    n28["heuristic_postprocessing.py"]:::py
+    n25["build_routes.py"]:::py
+    n24 --> n25
+    n22["build_types.py"]:::py
+    n24 --> n22
+    n23["extend_routes.py"]:::py
+    n24 --> n23
+    n28["extend_traffic.py"]:::py
     n24 --> n28
     classDef root fill:#d9e8ff,stroke:#3b6fb6,color:#111,font-weight:bold
     classDef folder fill:#eef3f8,stroke:#7a8ea6,color:#222
@@ -26,10 +34,22 @@ flowchart TB
 
 ```
 
+## Scenario Inputs
+*scenario_inputs.py* reads, once per scenario, everything the following steps need and passes it on as one object (`ScenarioInputs`):
 
-# Charging Stations
+| | Source |
+|---|---|
+| `solution` | the solution of the optimization (*files/postprocessing_input/<solution>_solution.json*): buses with their trip sequences, depots and types, charging events, station decisions |
+| `stop_ids` | the "stops" section of *station_id_mapping.txt*: number of a station or depot in the solution → bus stop id |
+| `trips` | *trips_vbb.txt*: per trip its route, start and end stop, departure and arrival |
+| `deadheads` | *deadhead_times.txt* of the preprocessing: run time between two termination points |
+| `vehicle_types` | *sumo/electric/e_type.add.xml*: per *friendly_name* the vType id and battery capacity |
 
-The *charging_stations.py* reads designated charging station IDs from the solution, corresponding bus stops are read from *berlin_bus_stops.add.xml* and modified into charging stations at the same position. Chargers at the depots are added. Here modifications to charging station parameters can be made. For future functionality geo coordinates are calculated and saved.
+## Station ID Matching
+*station_id_matching.py* determines the charging stations of a scenario: the two depots (defined in `DEPOTS`) followed by every station the solution invests in (*investment_period* set), minus the config's *inactive_stations*. Each station gets its bus stop's lane and positions, its coordinates (from *e_bus_stops.add.xml*) and its roof area (*pv_area_estimation.csv*). The list is used for the PV check and the stations files.
+
+## Charging Stations
+*build_charging_stations.py* writes, per seed, the stations file with the charging power and the storage and PV parameters of every station; described in [Energy Storage System](./ess_doc.md).
 
 ```mermaid
 classDiagram
@@ -52,7 +72,10 @@ classDiagram
 ```
 
 ## Build Vehicles
-The *build_vehicles.py* script is the first step of creating the desired buses in the form utilized by sumo. The number, type and depot affiliation is determined by the solution file. A vehicle is build according to the definition from SUMO. Ids in the format "bus_{id from solution}" need to be unique. The type, needs to either be a SUMO default, or taken from additionally defined vehicles types. In this case it determines the exact type of vehicle used, data on line-type association is taken from [berliner-lininchronik.de](https://www.berliner-linienchronik.de/fahrzeuge-bvg.html) (Sawall, Fabian; 2026).
+The *build_vehicles.py* script is the first step of creating the desired buses in the form utilized by SUMO, *e_vehicles.rou.xml*. The number, type and depot affiliation is determined by the solution file: one vehicle "bus_{id from solution}" per bus.
+- **Type and battery:** the vType whose *friendly_name* in *e_type.add.xml* equals the bus's *bus_type_name* in the solution; the starting charge is its battery capacity × *soc_percentage*. A type name without such a vType stops the run with an error listing the known names. Data on line-type association is taken from [berliner-lininchronik.de](https://www.berliner-linienchronik.de/fahrzeuge-bvg.html) (Sawall, Fabian; 2026).
+- **Departure:** 0 s, or with the config's *offset* the start of the first trip minus the deadhead from the start depot minus *offset*. The depot's bus stop comes from *station_id_mapping.txt*.
+- The vehicles are sorted by departure, as SUMO requires.
 
 ```mermaid
 classDiagram
@@ -75,7 +98,12 @@ classDiagram
 
 ## Build Routes
 
-The creation of routes in *build_routes.py* is a centerpiece of the scenario preparation. The script reads the solution, and stitches the route from the individual trips, adjusting stops, cutting duplicate edges and stops while adding charging events and depot departure and arrival.
+The creation of routes in *build_routes.py* is a centerpiece of the scenario preparation, *e_routes.rou.xml*. Per bus it stitches one route "bus_{id}_route" from the solution's trip sequence:
+- the edges of each trip from the preprocessed routes, joined by the deadhead routes between consecutive trips;
+- the stops of each trip, shifted to the trip's departure in *trips_vbb.txt*;
+- the charging events of the solution as stops at the charging station: before a trip at its first stop, or after a trip at its last stop. An event that fits neither is reported and dropped;
+- the deadheads from the start depot and to the end depot, with parking stops at the depots (the end depot stop lasts until a fixed time, or arrival + *despawn_offset*);
+- duplicate consecutive edges and stops are removed.
 
 ```mermaid
 classDiagram
@@ -99,8 +127,17 @@ classDiagram
     }
 ```
 
+## Build Types
+*build_types.py* writes the scenario's *e_type.add.xml*: the template *sumo/electric/e_type.add.xml* with the config's *constant_power_intake* and *energy_recuperation* in every vType (see [Electric files](./electric_doc.md)).
+
+## Extend Routes
+*extend_routes.py* chains the one-day routes over all simulated days, *e<days>_routes_extended.rou.xml*: per depot and vehicle type, the bus arriving first in the evening takes over the route that leaves first the next morning (first in, first out). The depot stop of each day lasts until the departure of the next day's route. The routes are written in a fixed order, so the file is identical in every run.
+
+## Extend Traffic
+*extend_traffic.py* turns the one-day background traffic (`[traffic] source`) into the traffic of the whole simulation, *extended_traffic/e<days>_<source>_<density>pct.rou.gz*: every day replays the same 24 hours with shifted times and ids prefixed `d<day>_`, the last day up to the simulation end, and only `traffic_density` percent of the vehicles (evenly spread, the same on every day) are kept. The source is read once; the result is sorted by departure. The file is reused by every scenario with the same source, days and density, and only rebuilt with `--rebuild`.
+
 ## Heuristic Postprocessing
-*heuristic_preprocessing.py* is a wrapper for all other scripts in the *preprocessing* directory, performing the functions calls in order.
+There is no wrapper class any more: [ebus_main](./ebus_main_doc.md) calls the steps above directly, in the order of this page. The diagram below still shows the former *HeuristicPostprocessing* class.
 
 ```mermaid
 classDiagram
@@ -119,4 +156,4 @@ classDiagram
     }
 ```
 
-Next Chapter [Scenario/ebus_main](./ebus_main_doc.md).
+Next Chapter [PV estimation](./pv_estimation_doc.md).

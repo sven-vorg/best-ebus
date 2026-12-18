@@ -3,7 +3,6 @@
 [main]
 
 [heuristic_preprocessing]
-depots = ["cicerostrasse", "muellerstrasse"]
 
 # Depot / vehicle-type assignment per line (formerly depot_line_type.csv).
 # line = [depot, type]

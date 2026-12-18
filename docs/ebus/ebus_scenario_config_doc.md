@@ -1,72 +1,104 @@
 # Scenario / eBuS Config
 
-These config files are what defines a scenario for the use with eBuS, the use the .toml format to separate the options by the section of the simulation they influence.
-```mermaid
-flowchart TB
-    n0("best-ebus/"):::root
-    n1("scenario/"):::folder
-    n0 --> n1
-    n2("eBuS/"):::folder
-    n1 --> n2
-    n60[("ebus_config_gridsoc.toml")]:::data
-    n2 --> n60
-    n61[("ebus_config_increased.toml")]:::data
-    n2 --> n61
-    n62[("ebus_config_reduced.toml")]:::data
-    n2 --> n62
-    n63[("ebus_config_summer.toml")]:::data
-    n2 --> n63
-    n64[("ebus_config_winter.toml")]:::data
-    n2 --> n64
-
-    classDef root fill:#d9e8ff,stroke:#3b6fb6,color:#111,font-weight:bold
-    classDef folder fill:#eef3f8,stroke:#7a8ea6,color:#222
-    classDef py fill:#e6f4e6,stroke:#4d9a4d,color:#222
-    classDef data fill:#fff4d6,stroke:#c99a2e,color:#222
+A scenario is defined by one *.toml* file in *scenario/eBuS/configs/*, e.g. *configs/summer.toml*. The file name without *.toml* is the scenario's name (`summer`), used for its folders and on the command line (`python ebus_main.py summer`, see [ebus_main](./ebus_main_doc.md)). The sections follow the steps of the pipeline.
 
 ```
+scenario/eBuS/configs/
+    summer.toml  winter.toml  sbase.toml  wbase.toml  increased.toml  reduced.toml  gridsoc.toml
+```
+
+New scenarios are best created by copying an existing file. Keys marked *required* stop the run with an error if missing; the others have the default given.
+
 ## Main
-This section is currently empty
+`[main]` is currently empty.
 
 ## Heuristic Preprocessing
+
 ### Depots
-*depots* is a list of named depots intended to be used within the simulation.
+There is no separate list of depots: the depots of the simulation are the depots named in *lines* (below).
 New depots need to be created in netedit, and must receive a valid bus stop named "bs_{Name of Depot}", see the SUMO Docs on [bus stops](https://sumo.dlr.de/docs/Simulation/Public_Transport.html#bus_stops).
+If the solution of the optimization uses the depot, its number must map to that bus stop in the "stops" section of *station_id_mapping.txt* (e.g. "1": "bs_cicerostrasse").
 
 ### Lines
-This section contains the names, departure depots and bus type of the lines desired to be present within the simulation. Lines must be fully supported by underlying data. The options for supported types are: **EN** for regular buses, **GN** for articulated buses, and **DL** for double-decker buses, the last currently fall back to **GN**, as no double-decker model is implemented.
-Structure: "Line" = ["Depot", "Type"]
+`[heuristic_preprocessing.lines]`, *required*. The lines present in the simulation, with their depot and bus type. Lines must be fully supported by underlying data (routes in *berlin_bus.rou.xml*).
+The depot of every line is used: together they are the depots of the simulation (see Depots).
+The type (**EN** regular, **GN** articulated, **DL** double-decker bus) is for reference only and not used by the pipeline: the bus of every vehicle comes from the solution of the optimization (its *bus_type_name*), which is matched to the vType in *sumo/electric/e_type.add.xml* whose *friendly_name* param has the same value.
+Structure: "Line" = ["Depot", "Type"], e.g. `M19 = ["cicerostrasse", "GN"]`.
 
 ## Heuristic Postprocessing
+`[heuristic_postprocessing]`: the solution of the optimization and how its buses and charging stations are built.
 
-| Key | Description|
----|---|
-|SOC-Percentage|This value determines the battery state of charge with which a bus is inserted into the simulation.|
-|Chargingstation Power|This is the power in Watts that a station can provide to a charging bus.|
-|Total Power Factor| Factor for total power available at all charging stations. Determines how fast multiple buses charge.|
-|Allow Depot Charging| Whether the depot charging stations are allowed to charge buses. Set to false to simulate depots without charging capability.|
-|Depot Total Power Factor| Factor for total power available at depot charging stations. Determines how many buses may charge at a depot simultaneously.|
+| Key | | Description |
+|---|---|---|
+| `solution` | *required* | Name of the solution: `"base"` reads *files/postprocessing_input/base_solution.json*. |
+| `soc_percentage` | *required* | State of charge (%) with which every bus starts, of the battery capacity of its vType. |
+| `chargingstation_power` | *required* | Power (W) a charging station at a bus stop provides to one bus. |
+| `total_power_factor` | *required* | Total power of a bus stop charging station = `chargingstation_power` × factor; determines how fast several buses charge at once. Untested for values < 1. |
+| `allow_depot_charging` | default `true` | Whether the depot charging stations charge buses (150 kW per bus). `false` simulates depots without chargers. |
+| `depot_total_power_factor` | default `2.0` | Total power of a depot charging station = 150 kW × factor; determines how many buses charge at a depot at the same time. |
+| `offset` | optional (s) | If set, every bus leaves its depot so that it reaches its first trip `offset` seconds early (charging time at the start depot). If not set, all buses depart at 0 s. |
+| `despawn_offset` | optional (s) | If set, a bus stays at its end depot for its arrival time + `despawn_offset`. If not set, it stays until a fixed time late in its day (102,599 s). |
+| `inactive_stations` | optional | List of bus stop ids (e.g. `"agg_9633_0_9633_1"`) of stations chosen in the solution that are not built, e.g. to simulate a failed station. |
 
-## Aggregate Battery
-### Interval
-The *interval* is the only entry within this section, it determines the aggregation of the original battery file. This value should not be changed unless impacts upon the ess are understood and managed.
+## Photovoltaic Storage Configuration
+`[photovoltaic_storage_configuration]`
+
+| Key | | Description |
+|---|---|---|
+| `month` | *required* if `pv_factor` > 0 | Month whose PV yield is simulated, as English or German name (`"august"`, `"februar"`) or number. Every seed gets its own days of that month from the years 2014–2025, one per simulated day, always the same for the same seed (see [PV estimation](./pv_estimation_doc.md)). |
 
 ## Energy Storage System
-| Key | Description|
----|---|
-|ESS Factor|Determines Each station's energy capacity as the station's Peak Power in W times the factor for Wh.|
-|Start SoC| Determines the state of charge of every charging stations at the beginning of the simulation|
-|PV Factor| Scales the PV power generated by each station for ess calculations.|
-|Grid Charge Max SoC| State of charge below which the station draws power from the grid to the storage automatically.|
-|Grid Charge Power|Power in kW at which the storage is charged.|
-|Efficiency|Determines energy losses between grid and storage float between zero and one.|
-Note: PV Area and lines should be moved into a scenario overarching config file, with the option to overwrite if needed.
+`[energy_storage_system]`: the stationary storage and the PV at the charging stations, simulated inside SUMO (see [Energy Storage System](./ess_doc.md)).
 
-## vehicles
-The only value here is *constant_power_intake*. This sets the constant power intake for all vehicle types to the configured value in watts.
+| Key | | Description |
+|---|---|---|
+| `ess_factor` | optional | Storage capacity of each station = `ess_factor` × its PV peak power, in kWh per kWp. Stations below 1 kWp get no storage this way. |
+| `ess_capacity` | optional (Wh) | The same capacity for every station, depots included. Takes precedence over `ess_factor`. |
+| `start_soc` | *required* | State of charge of every storage at the start, as a fraction (0–1) of its capacity. |
+| `pv_factor` | *required* | Scales the PV energy of every station. `0` means a scenario **without PV**: no PV dates are selected and no PV data is needed. |
+| `grid_charge_max_soc` | *required* | Below this fraction (0–1) of its capacity the storage draws power from the grid. |
+| `grid_charge_power` | *required* (kW) | Power drawn from the grid while below `grid_charge_max_soc`. |
+| `efficiency` | not used | Intended round-trip efficiency of the storage; currently not read by the pipeline. |
+
+Without `ess_factor` and `ess_capacity` no storage is built, except a storage of capacity 0 at stations with PV, through which the PV energy is used directly.
+
+## Vehicles
+`[vehicles]`, written into every vType of the scenario's copy of *e_type.add.xml*.
+
+| Key | | Description |
+|---|---|---|
+| `constant_power_intake` | *required* (W) | Constant power of the auxiliary consumers (heating, cooling, ...). |
+| `energy_recuperation` | *required* | Share (0–1) of the braking energy recuperated. |
+
+The battery capacity is a property of the vType in *e_type.add.xml* (see [Electric files](./electric_doc.md)).
+
+## Simulation
+`[simulation]`
+
+| Key | | Description |
+|---|---|---|
+| `days` | *required* | Number of simulated days. The simulation ends after `days` × 86,400 s + 2 h; the bus routes, the background traffic and the PV values are extended to that length. |
+
+## Traffic
+`[traffic]`: the background traffic of BeST.
+
+| Key | | Description |
+|---|---|---|
+| `source` | default `"berlin_traffic.rou.xml"` | One-day traffic file in *scenario/sumo/*. |
+| `traffic_density` | default `100` | Percentage of the vehicles kept, evenly spread. |
+
+The source is repeated for every simulated day and thinned to the density once, into *e<days>_<source>_<density>pct.rou.gz*; scenarios with the same source, days and density share that file.
 
 ## Run Simulation Seeds
-### Seeds
-The seeds value is a string of space separated integers which are used to determine the randomization of each instance, see [Sumo Documentation](https://sumo.dlr.de/docs/Tools/Misc.html#runseedspy).
-### Threads
-This is the number of parallel instances being executed as an integer. This value is limited by the physical properties (CPU threads) of the hardware.
+`[run_simulation_seeds]`
+
+| Key | | Description |
+|---|---|---|
+| `seeds` | *required* | Seeds of the simulation runs, each one simulation: space separated (`"70 67 75 65 68"`) or a range `"start:stop"` (`"0:100"`, stop excluded). The seed sets SUMO's random number generator and selects the PV days. |
+| `sumocfg` | *required* | SUMO configuration in *scenario/sumo/*, e.g. `"e_berlin-bus_days.sumocfg"`. It must list the files every job replaces: *e_bus_stops.add.xml*, *e_type.add.xml*, *e_stations.add.xml* (additional files) and *e_routes.rou.xml*, *e_vehicles.rou.xml*, *berlin_traffic.rou.xml* (route files). |
+| `block_depot_charging_until_departure` | default `false` | If `true`, the depot charging stations charge with 0 W until every bus has left its depot, then with their normal power. |
+
+### Parallel runs
+How many simulations run in parallel is not part of the scenario config: every seed of every scenario given to *ebus_main.py* is one job, and one job runs on one CPU. By default as many jobs run in parallel as the process has CPUs available; *--workers N* sets the number explicitly, e.g. *--workers ${SLURM_CPUS_PER_TASK}* in a Slurm script.
+
+Next Chapter [Scenario/preprocessing](./preprocessing_doc.md).
