@@ -1,76 +1,32 @@
 from __future__ import annotations
-import json
 import logging
 from pathlib import Path
-from typing import Any
-import pandas as pd
 from lxml import etree
 
-logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-logger = logging.getLogger(__name__)
+from .scenario_inputs import ScenarioInputs
 
-# Length of a simulation day in seconds, used to loop the last deadhead
-# back to the start of the (next) simulated day.
-DAY_LENGTH = 86400
+logger = logging.getLogger(__name__)
 
 class BuildVehicles:
     def __init__(
         self,
-        solution_path: Path,
+        inputs: ScenarioInputs,
         vehicles_output: Path,
         soc_percentage: int,
-        tripp_dict: Path,
-        deadhead_path: Path,
         offset: int | None = None,
     ):
-        self.SOLUTION_PATH = solution_path
+        """One vehicle per bus of the solution (inputs: see ScenarioInputs), its vType and battery capacity
+        from e_type.add.xml (the vType whose friendly_name is the bus_type_name of the solution)."""
+        self.inputs = inputs
         self.VEHICLES_OUTPUT = vehicles_output
         self.SOC_PERCENTAGE = soc_percentage
         self.OFFSET = offset
 
-        # Set available depots
-        self.DEPOTS = {
-            1: "bs_cicerostrasse",
-            2: "bs_muellerstrasse",
-        }
-
-        self._load_trip_dictionary(tripp_dict)
-        self._load_deadhead_dictionary(deadhead_path)
-
-    # ------------------------------------------------------------------
-    # Setup helpers
-    # ------------------------------------------------------------------
-    def _load_trip_dictionary(self, tripp_dict: Path) -> None:
-        """
-        Parse trips_vbb.txt into per-trip lookup dicts.
-
-        The file maps every TRIP_ID to its original SUMO trip id, its
-        start/end stop, and its scheduled departure/arrival timestamps.
-        """
-        trip_df = pd.read_csv(tripp_dict, sep=";").set_index("TRIP_ID")
-        self.trip_to_start: dict[Any, Any] = trip_df["START_STOP_ID"].to_dict()
-        self.trip_to_end: dict[Any, Any] = trip_df["END_STOP_ID"].to_dict()
-        self.trip_to_depart: dict[Any, Any] = trip_df["START_TIMESTAMP"].to_dict()
-        self.trip_to_arrival: dict[Any, Any] = trip_df["END_TIMESTAMP"].to_dict()
-
-    def _load_deadhead_dictionary(self, deadhead_path: Path) -> None:
-        self.stations_to_time = {}
-
-        with deadhead_path.open("r", encoding="utf-8") as f:
-            next(f)  # skip header
-
-            for line in f:
-                from_stop_id, to_stop_id, runtime = line.strip().split(";")
-                self.stations_to_time[(from_stop_id, to_stop_id)] = int(runtime)
-
     def main(self):
-        with self.SOLUTION_PATH.open("r") as f:
-            solution = json.load(f)
-
         nsmap = {"xsi": "http://www.w3.org/2001/XMLSchema-instance"}
         vehicles_root = etree.Element("routes", nsmap=nsmap)
 
-        for bus in solution["bus_assignments"]:
+        for bus in self.inputs.solution["bus_assignments"]:
             self._build_vehicles(bus, vehicles_root)
 
         self.run_sort_routes(vehicles_root)
@@ -80,20 +36,22 @@ class BuildVehicles:
 
     def _build_vehicles(self, bus, vehicles_root):
         bus_id = f"bus_{bus['bus_id']}"
+        vehicle_type = self.inputs.vehicle_type(bus["bus_type_name"], bus["bus_id"])
         vehicle = etree.SubElement(
             vehicles_root,
             "vehicle",
             id=bus_id,
-            type=self._determine_type(bus["bus_type_name"], bus["bus_id"]),
+            type=vehicle_type.id,
             route=f"{bus_id}_route",
             depart=str(self.calculate_departure(bus, self.OFFSET)),
             color="1,0,0",
         )
+        # state of charge at the start of the simulation [Wh]
         etree.SubElement(
             vehicle,
             "param",
             key="device.battery.chargeLevel",
-            value=self._determine_soc(bus["bus_type_name"], bus["bus_id"]),
+            value=str(vehicle_type.capacity / 100 * self.SOC_PERCENTAGE),
         )
 
     def calculate_departure(self, bus, offset = None) -> int:
@@ -102,14 +60,13 @@ class BuildVehicles:
             return 0
 
         trip_sequence: list = bus["trip_sequence"]
-        start_depot = self.DEPOTS[bus["start_depot"]]
+        # the depot's bus stop, from the depot number of the solution (station_id_mapping.txt)
+        start_depot = self.inputs.stop_ids[str(bus["start_depot"])]
 
-        first_trip_id = trip_sequence[0]
-        first_trip_start_stop = self.trip_to_start[first_trip_id]
-        first_trip_start_time = self.trip_to_depart[first_trip_id]
-        deadhead_start = self.stations_to_time[(start_depot, first_trip_start_stop)]
+        first_trip = self.inputs.trips[trip_sequence[0]]
+        deadhead_start = self.inputs.deadheads[(start_depot, first_trip.start_stop)]
 
-        return max(0, int(first_trip_start_time - deadhead_start - offset))
+        return max(0, int(first_trip.depart - deadhead_start - offset))
 
 
     def run_sort_routes(self, root: etree.Element) -> None:
@@ -127,30 +84,3 @@ class BuildVehicles:
             xml_declaration=True,
             pretty_print=True,
             )
-
-    # Rewrite these functions at some point to pull information from e_type.add.xml
-    def _determine_soc(self, bus_type: str, bus_id: str) -> str:
-        """ Determines SoC at sim start """
-        if bus_type == "Ebusco_12_525":
-            return str(525000/100 * self.SOC_PERCENTAGE)
-        elif bus_type == "Solaris_12_300":
-            return str(300000/100 * self.SOC_PERCENTAGE)
-        elif bus_type == "Solaris_18_528":
-            return str(700000/100 * self.SOC_PERCENTAGE)
-        else:
-            logger.warning(
-                "Unknown bus_type_name '%s' for bus %s; defaulting to 525.000 Wh battery capacity", bus_type, bus_id)
-            return str(525000 * self.SOC_PERCENTAGE)
-
-    def _determine_type(self, bus_type: str, bus_id: str):
-        """ Determines Type of Vehicle """
-        if bus_type == "Ebusco_12_525":
-            return "Ebusco2.2electric12m"
-        elif bus_type == "Solaris_12_300":
-            return "SolarisUrbino12electric"
-        elif bus_type == "Solaris_18_528":
-            return "SolarisUrbino18electric"
-        else:
-            logger.warning(
-                "Unknown bus_type_name '%s' for bus %s; defaulting to Ebusco2.2electric12m", bus_type, bus_id)
-            return "Ebusco2.2electric12m"

@@ -1,8 +1,27 @@
 from datetime import date
+from math import floor
 from pathlib import Path
 
 import duckdb
 import pandas as pd
+
+POWER_PER_PANEL_W = 500
+AREA_PER_PANEL_M2 = 2.4
+
+
+def peak_power_kwp(area: float) -> int:
+    """Peak power (kWp) of the PV installation on the given area (m²); whole panels only."""
+    nr_of_panels = floor(int(area) / AREA_PER_PANEL_M2)
+    return floor((nr_of_panels * POWER_PER_PANEL_W) / 1000)
+
+
+def needs_pv_data(station) -> bool:
+    """Whether a station (postprocessing.station_id_matching.Station or any object with area and
+    coordinates) needs PV data from PVGIS: it has an area of at least one kWp and coordinates.
+    Stations with 0 kWp would only produce zeros, so they are never requested or required.
+    The one rule for the fetch (PVGISApiCall, pv_backfill), the completeness check and
+    the stations files (ChargingStations)."""
+    return station.area is not None and bool(station.coordinates) and peak_power_kwp(station.area) > 0
 
 SCHEMA = [
     """
@@ -42,14 +61,25 @@ SCHEMA = [
 
 
 class PVDatabase:
-    """DuckDB storage for PVGIS results. Creates the schema on init."""
+    """DuckDB storage for PVGIS results. Creates the schema on init.
 
-    def __init__(self, db_file: Path | str):
+    read_only: only read an existing database, never create or change it. Read-only connections of
+    several processes do not block each other, while a writing connection locks the file: so everything
+    that only reads (and everything on the HPC) opens the database read-only."""
+
+    def __init__(self, db_file: Path | str, read_only: bool = False):
         self.db_file = Path(db_file)
+        self.read_only = read_only
+        if read_only:
+            if not self.db_file.is_file():
+                raise FileNotFoundError(f"PV database {self.db_file} not found.")
+            return
         self.db_file.parent.mkdir(parents=True, exist_ok=True)
         self.create_schema()
 
     def _connect(self) -> duckdb.DuckDBPyConnection:
+        if self.read_only:
+            return duckdb.connect(str(self.db_file), read_only=True)
         return duckdb.connect(
             str(self.db_file),
             config={"storage_compatibility_version": "v1.5.0"},
@@ -63,23 +93,34 @@ class PVDatabase:
         finally:
             con.close()
 
-    def add_station_area(self, station_id: str | int, area: int | float) -> None:
-        """Add the PV area estimation of a station, or update it if the station
-        already has one."""
-        area = int(area)  # same truncation as PVGISApiCall.calculate_kWp
-        if area < 0:
-            raise ValueError(f"area must not be negative, got {area}.")
+    def add_station_areas(self, areas: dict[str | int, int | float]) -> int:
+        """Add or update the PV area estimation of several stations in one transaction.
+        Returns the number of stations written."""
+        rows = []
+        for station_id, area in areas.items():
+            area = int(area)  # same truncation as peak_power_kwp
+            if area < 0:
+                raise ValueError(f"area of station {station_id} must not be negative, got {area}.")
+            rows.append([str(station_id), area])
+        if not rows:
+            return 0
         con = self._connect()
         try:
-            con.execute(
+            con.execute("BEGIN TRANSACTION")
+            con.executemany(
                 """
                 INSERT INTO pv_area_estimation (station_id, area) VALUES (?, ?)
                 ON CONFLICT (station_id) DO UPDATE SET area = excluded.area
                 """,
-                [str(station_id), area],
+                rows,
             )
+            con.execute("COMMIT")
+        except Exception:
+            con.execute("ROLLBACK")
+            raise
         finally:
             con.close()
+        return len(rows)
 
     def get_existing_stations(self, day: date) -> dict[str, float | None]:
         """Stations already fetched for this date (other dates don't matter),

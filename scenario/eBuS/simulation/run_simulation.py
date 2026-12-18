@@ -12,7 +12,7 @@ import sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Mapping
+from typing import Callable, Mapping
 
 from lxml import etree
 
@@ -25,8 +25,9 @@ except ImportError:
 
 from simulation.depot_charging_control import block_until_buses_left, bus_ids
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
+
+LOG_FORMAT = "%(asctime)s [%(levelname)s] %(message)s"  # of the pipeline (ebus_main) and its worker processes
 
 # input lists of the sumocfg that a job can override -> command line option
 INPUT_OPTIONS = {"route-files": "--route-files", "additional-files": "--additional-files"}
@@ -128,14 +129,24 @@ def run(job: Job) -> float | None:
     return restored_at
 
 
-def run_jobs(jobs: list[Job], max_workers: int) -> tuple[dict[JobKey, float | None], dict[JobKey, Exception]]:
+def _init_worker() -> None:
+    """Logging of a worker process: with the spawn / forkserver start methods (Windows, Linux from Python 3.14)
+    a worker does not run the caller's logging setup, so its messages would be lost."""
+    logging.basicConfig(level=logging.INFO, format=LOG_FORMAT)
+
+
+def run_jobs(
+        jobs: list[Job], max_workers: int, on_done: Callable[[Job], None] | None = None,
+) -> tuple[dict[JobKey, float | None], dict[JobKey, Exception]]:
     """Run all jobs, up to max_workers in parallel (separate processes, as libsumo allows only one simulation
     per process; each job gets a fresh process). A failing job is logged, the other jobs still finish.
+    on_done is called in this process right after each job that finished without error.
     Returns ({job key: time the depot charging was restored}, {job key: error}) for finished and failed jobs."""
     logger.info("Running %s jobs with %s (%s parallel).", len(jobs), traci.__name__, max_workers)
     results: dict[JobKey, float | None] = {}
     errors: dict[JobKey, Exception] = {}
-    with ProcessPoolExecutor(max_workers=max(1, min(max_workers, len(jobs))), max_tasks_per_child=1) as pool:
+    with ProcessPoolExecutor(max_workers=max(1, min(max_workers, len(jobs))), max_tasks_per_child=1,
+                             initializer=_init_worker) as pool:
         futures = {pool.submit(run, job): job for job in jobs}
         for future in as_completed(futures):
             job = futures[future]
@@ -144,4 +155,7 @@ def run_jobs(jobs: list[Job], max_workers: int) -> tuple[dict[JobKey, float | No
             except Exception as e:
                 logger.error("%s seed %s failed: %s", job.scenario, job.seed, e)
                 errors[job.key] = e
+                continue
+            if on_done is not None:
+                on_done(job)
     return results, errors

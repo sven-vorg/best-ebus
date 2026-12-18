@@ -1,27 +1,25 @@
 import json
 import logging
 from datetime import date, datetime, timedelta
-from math import floor
 from pathlib import Path
 
 import requests
 
-from pv_estimation.pv_database import PVDatabase
- 
-logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+from pv_estimation.pv_database import PVDatabase, peak_power_kwp
+
 logger = logging.getLogger(__name__)
- 
+
 HOURS_PER_DAY = 24
 PVGIS_URL = "http://photovoltaic-geographic-information-system.ec.europa.eu/api/v6/power/broadband"
- 
- 
+
+
 class PVGISApiCall:
- 
-    def __init__(self, db_file: Path | str, stations: list, pv_date: date | str):
-        """stations as provided by StationIdMatching (postprocessing.station_id_matching.Station).
-        Results are added to the DuckDB at db_file (see pv_database.py). Data already stored
-        for a (station, date) is never requested again and never overwritten."""
-        self.stations = stations
+    """One PVGIS request for one station and date (needs internet, never on the HPC). Which pairs are
+    requested, the rate limit and the storing are up to pv_backfill.py."""
+
+    def __init__(self, db_file: Path | str, pv_date: date | str):
+        """db_file: the PV database (see pv_database.py), written to when PVGIS returns incomplete data
+        (the date is banned then)."""
         self.db = PVDatabase(db_file)
  
         if isinstance(pv_date, str):
@@ -32,49 +30,6 @@ class PVGISApiCall:
  
         self.start_time = f"{self.pv_date} 00:00:00"
         self.end_time = f"{self.pv_date} 23:59:59"
- 
-    def main(self):
-        # always check the database first, only missing stations are requested
-        existing = self.db.get_existing_stations(self.pv_date)
-        fetched, skipped, failed = 0, 0, []
- 
-        for station in self.stations:
-            station_id = str(station.id)
-            if station.area is None:
-                logger.warning("No area for station %s, skipping PV.", station_id)
-                continue
-            if not station.coordinates:
-                continue
- 
-            peak_power = self.calculate_kWp(station.area)
-            if station_id in existing:
-                skipped += 1
-                stored = existing[station_id]
-                if stored is not None and stored != peak_power:
-                    logger.warning(
-                        "Station %s: stored PV data for %s uses %s kWp, area now gives %s kWp. "
-                        "Stored data is kept.", station_id, self.pv_date, stored, peak_power,
-                    )
-                continue
- 
-            try:
-                raw_data = self.request_pv(station, peak_power)
-            except (requests.RequestException, ValueError) as error:
-                logger.error("PVGIS request failed for station %s: %s", station_id, error)
-                failed.append(station_id)
-                continue
- 
-            # stored right away, so an interrupted run keeps everything fetched so far
-            power_rows, raw_row = self.build_rows(station_id, peak_power, raw_data)
-            self.db.store(power_rows, [raw_row])
-            fetched += 1
- 
-        logger.info(
-            "PV call for %s completed: %d fetched, %d already stored, %d failed.",
-            self.pv_date, fetched, skipped, len(failed),
-        )
-        if failed:
-            logger.warning("Failed stations (retried on the next run): %s", ", ".join(failed))
  
     def request_pv(self, station, peak_power: int) -> dict:
         lon_str, lat_str = station.coordinates.split(",")
@@ -126,8 +81,5 @@ class PVGISApiCall:
         return power_rows, raw_row
  
     def calculate_kWp(self, area) -> int:
-        power_per_panel = 500
-        area_per_panel = 2.4
-        nr_of_panels = floor(int(area) / area_per_panel)
-        return floor((nr_of_panels * power_per_panel) / 1000)
+        return peak_power_kwp(area)
  

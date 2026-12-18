@@ -17,11 +17,10 @@ from pathlib import Path
 
 from lxml import etree
 
-from pv_estimation.pv_database import PVDatabase
+from pv_estimation.pv_database import PVDatabase, needs_pv_data, peak_power_kwp
 
 from .station_id_matching import Station
 
-logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
 
 
@@ -62,8 +61,8 @@ class ChargingStations:
         energy values (Wh) of every date are stitched together, so the list has
         24 * len(pv_dates) values and day i of the simulation uses pv_dates[i].
         pv_factor scales those PV values.
-        pv_energyValueList, if given, is used for every station instead of the database values,
-        e.g. for testing."""
+        Without pv_db_file and pv_dates (a scenario without PV) no station gets PV data; the peak power for
+        ses_factor then comes from the station areas (the rule the stored PV data is based on)."""
         self.stations = stations
         self.OUTPUT_FILE = output_file
         self.POWER = power
@@ -94,14 +93,18 @@ class ChargingStations:
         """Read the scaled PV data of every date in pv_dates and return
         ({station_id: peak_power (kWp)}, {station_id: [Wh per hour]}).
         Each date contributes its 24 hourly values, appended in the given order.
-        Stations missing on any date get no PV data.
-        Returns empty dicts if no database is given."""
+        Only stations that need PV data (needs_pv_data) get it; stored rows of stations below one kWp
+        are ignored, so the result never depends on what else happens to be stored.
+        Raises if a station that needs PV data lacks it on any date (ebus_main checks this before).
+        Without a database: the peak power from the station areas and no PV data."""
         if pv_db_file is None or pv_dates is None:
-            return {}, {}
+            return {str(s.id): float(peak_power_kwp(s.area)) for s in self.stations if needs_pv_data(s)}, {}
         if not Path(pv_db_file).exists():
             raise FileNotFoundError(f"PV database {pv_db_file} not found, run PVGISApiCall first.")
-        database = PVDatabase(pv_db_file)
-        station_ids = [station.id for station in self.stations]
+        database = PVDatabase(pv_db_file, read_only=True)
+        station_ids = [str(station.id) for station in self.stations if needs_pv_data(station)]
+        if not station_ids:
+            return {}, {}
 
         peak_power: dict[str, float] = {}
         per_day: list[dict[str, list[float]]] = []
@@ -128,10 +131,14 @@ class ChargingStations:
             })
 
         complete = set(per_day[0]).intersection(*per_day[1:])
-        incomplete = set().union(*per_day) - complete
-        if incomplete:
-            logger.warning("Stations %s lack PV data on some of the %s dates, they get no PV.",
-                           ", ".join(sorted(incomplete)), len(pv_dates))
+        missing = {
+            day: sorted(set(station_ids) - set(day_values))
+            for day, day_values in zip(pv_dates, per_day)
+            if set(station_ids) - set(day_values)
+        }
+        if missing:
+            details = "; ".join(f"{day}: {', '.join(ids)}" for day, ids in missing.items())
+            raise ValueError(f"PV data missing in {pv_db_file} for {details}")
         pv_data = {
             station_id: [value for day_values in per_day for value in day_values[station_id]]
             for station_id in complete
@@ -144,7 +151,8 @@ class ChargingStations:
             return self.ses_maximumStorageCapacity
         if self.ses_factor is not None:
             if station_id not in self.peak_power:
-                logger.warning("No peak power for %s, cannot size its storage by ses_factor.", station_id)
+                # no PV installation (no area/coordinates or below one kWp, see needs_pv_data):
+                # a storage sized by the PV peak power would have capacity 0
                 return None
             return self.peak_power[station_id] * self.ses_factor * 1000
         return None

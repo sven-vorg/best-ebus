@@ -1,12 +1,17 @@
-"""Fill the PV database month by month, within the PVGIS rate limit.
- 
+"""Fill the PV database from PVGIS, within the PVGIS rate limit. The only way PV data is fetched (needs
+internet, so never on the HPC); the pipeline itself only checks the database.
+
 Usage:
+    # exactly the (date, station) pairs a run is missing (written by ebus_main.py, e.g. with --pv-only)
+    python pv_backfill.py --missing ../../sumo/output/pv_missing_<run_id>.csv
+    # a whole month for the stations of a stations file
     python pv_backfill.py --stations stations.xml --year 2023 --month 7
     python pv_backfill.py --stations stations.xml --year 2023 --month 7 --max-requests 100  # e.g. hourly cron
 """
- 
+
 import argparse
 import calendar
+import csv
 import logging
 import sys
 import time
@@ -21,7 +26,8 @@ from pathlib import Path
 # pv_estimation/ must be on sys.path (needed when running this file directly)
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
  
-from pv_estimation.pv_database import PVDatabase  # noqa: E402
+from paths import PV_DATABASE_FILE  # noqa: E402
+from pv_estimation.pv_database import PVDatabase, needs_pv_data  # noqa: E402
 from pv_estimation.pvgis_api_call import PVGISApiCall  # noqa: E402
  
 logger = logging.getLogger(__name__)
@@ -57,24 +63,22 @@ class RateLimiter:
             time.sleep(sleep_s)
  
  
-def fill_month(
+def fill(
     db: PVDatabase,
-    year: int,
-    month: int,
-    station_ids: list[str],
+    wanted: dict[date, list[str]],
     fetch: FetchFn,
     *,
     max_requests: int | None = None,
     limiter: RateLimiter | None = None,
     max_consecutive_errors: int = 5,
 ) -> dict:
-    """Try every day of `month`/`year` for every station in `station_ids`.
- 
-    Only missing (station, day) combinations are requested, banned days are
-    skipped, and days are processed one after another so each day is completed
-    for all stations before the next one starts. Safe to re-run.
- 
-    max_requests: stop after this many requests. None = run until the month is
+    """Request every (day, station) pair of `wanted` ({day: station ids}) the database lacks.
+
+    Only missing pairs are requested, banned days are skipped, and days are
+    processed one after another so each day is completed for all its stations
+    before the next one starts. Safe to re-run.
+
+    max_requests: stop after this many requests. None = run until all days are
                   done, sleeping whenever the rate limit is hit.
     Returns counters; "aborted" is True if too many consecutive requests failed.
     """
@@ -87,28 +91,14 @@ def fill_month(
         "errors": 0,
         "aborted": False,
     }
- 
-    stations = list(station_ids)
-    if not stations:
-        logger.warning("No stations to process.")
-        return stats
- 
-    banned = db.get_banned_dates(month)
-    today = date.today()
-    logger.info(
-        "%d-%02d: %d stations, %d banned days in this month",
-        year, month, len(stations), sum(1 for d in banned if d.year == year),
-    )
     consecutive_errors = 0
- 
-    for day_no in range(1, calendar.monthrange(year, month)[1] + 1):
-        day = date(year, month, day_no)
-        if day >= today:
-            break  # no data for today / the future
-        if day in banned:
+
+    for day in sorted(wanted):
+        stations = wanted[day]
+        if day in db.get_banned_dates(day.month):
             logger.info("%s: banned day, skipping", day)
             continue
- 
+
         existing = db.get_existing_stations(day)
         missing = [s for s in stations if s not in existing]
         stats["already_present"] += len(stations) - len(missing)
@@ -141,9 +131,26 @@ def fill_month(
             stats["stored"] += 1
             consecutive_errors = 0
             logger.info("%s: stored station %s (request %d)", day, station_id, stats["requests"])
- 
+
     return stats
- 
+
+
+def fill_month(db: PVDatabase, year: int, month: int, station_ids: list[str], fetch: FetchFn, **kwargs) -> dict:
+    """Try every day of `month`/`year` before today for every station in `station_ids` (see fill)."""
+    stations = list(station_ids)
+    today = date.today()
+    days = [date(year, month, day_no) for day_no in range(1, calendar.monthrange(year, month)[1] + 1)]
+    days = [day for day in days if day < today]  # no data for today / the future
+    if not stations:
+        logger.warning("No stations to process.")
+    else:
+        banned = db.get_banned_dates(month)
+        logger.info(
+            "%d-%02d: %d stations, %d banned days in this month",
+            year, month, len(stations), sum(1 for d in banned if d.year == year),
+        )
+    return fill(db, {day: stations for day in days} if stations else {}, fetch, **kwargs)
+
  
 @dataclass
 class Station:
@@ -167,14 +174,28 @@ def load_stations(xml_file: Path | str) -> list[Station]:
             )
         )
     return stations
- 
- 
+
+
+def load_missing(csv_file: Path | str) -> tuple[dict[date, list[str]], list[Station]]:
+    """Read a pv_missing_<run_id>.csv of ebus_main: ({date: station ids}, the stations)."""
+    wanted: dict[date, list[str]] = {}
+    stations: dict[str, Station] = {}
+    with open(csv_file, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            station_id = row["station_id"]
+            wanted.setdefault(date.fromisoformat(row["date"]), []).append(station_id)
+            area = row["area"]
+            stations[station_id] = Station(id=station_id, area=int(float(area)) if area else None,
+                                           coordinates=row["coordinates"] or None)
+    return wanted, list(stations.values())
+
+
 def make_fetch(db: PVDatabase, db_file: str, stations_by_id: dict) -> FetchFn:
     """Adapter: fetch one station/day with the existing PVGISApiCall methods."""
- 
+
     def fetch(station_id: str, day: date) -> tuple[list[dict], list[dict]]:
         station = stations_by_id[station_id]
-        call = PVGISApiCall(db_file, [station], day)
+        call = PVGISApiCall(db_file, day)
         peak_power = call.calculate_kWp(station.area)
         try:
             raw_data = call.request_pv(station, peak_power)
@@ -192,45 +213,56 @@ def make_fetch(db: PVDatabase, db_file: str, stations_by_id: dict) -> FetchFn:
  
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--year", type=int, required=True)
-    parser.add_argument("--month", type=int, required=True, choices=range(1, 13), metavar="1-12")
-    parser.add_argument("--db", default="data/pv_ebus.duckdb", help="DuckDB file (default: %(default)s)")
-    parser.add_argument("--stations", required=True, help="charging stations XML file")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--missing", metavar="CSV",
+                        help="pv_missing_<run_id>.csv written by ebus_main.py: fetch exactly these (date, station) pairs")
+    source.add_argument("--stations", help="charging stations XML file: fill --year/--month for its stations")
+    parser.add_argument("--year", type=int)
+    parser.add_argument("--month", type=int, choices=range(1, 13), metavar="1-12")
+    parser.add_argument("--db", default=str(PV_DATABASE_FILE),
+                        help="DuckDB file (default: the pipeline's PV database, see EBUS_PV_DB in paths.py: %(default)s)")
     parser.add_argument(
         "--max-requests",
         type=int,
         default=None,
-        help="stop after this many requests (default: run until the month is done)",
+        help="stop after this many requests (default: run until all pairs are done)",
     )
     args = parser.parse_args()
- 
+    if args.stations and (args.year is None or args.month is None):
+        parser.error("--stations needs --year and --month")
+
     # force=True: always log to the console, whatever other modules configured
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s: %(message)s", force=True)
- 
+
     db = PVDatabase(args.db)
- 
-    # all XML stations that are usable for a PVGIS request
-    probe = PVGISApiCall(args.db, [], date.today())
-    all_stations = load_stations(args.stations)
-    usable = {
-        str(s.id): s
-        for s in all_stations
-        if s.area is not None and s.coordinates and probe.calculate_kWp(s.area) > 0
-    }
+
+    if args.missing:
+        wanted, all_stations = load_missing(args.missing)
+        source_name = args.missing
+    else:
+        wanted, all_stations = None, load_stations(args.stations)
+        source_name = args.stations
+
+    # all stations that are usable for a PVGIS request (the same rule as the pipeline's check)
+    usable = {str(s.id): s for s in all_stations if needs_pv_data(s)}
     skipped = sorted(str(s.id) for s in all_stations if str(s.id) not in usable)
-    logger.info("%s: %d stations in XML, %d usable", args.stations, len(all_stations), len(usable))
+    logger.info("%s: %d stations, %d usable", source_name, len(all_stations), len(usable))
     if skipped:
         logger.warning("Skipping %d stations without usable area/coordinates: %s", len(skipped), skipped)
- 
-    stats = fill_month(
-        db,
-        args.year,
-        args.month,
-        list(usable),
-        make_fetch(db, args.db, usable),
-        max_requests=args.max_requests,
-    )
+    # the areas the fetched data is based on
+    db.add_station_areas({s.id: s.area for s in all_stations if s.area is not None})
+
+    fetch = make_fetch(db, args.db, usable)
+    if args.missing:
+        wanted = {day: [s for s in ids if s in usable] for day, ids in wanted.items()}
+        logger.info("%d (date, station) pairs on %d dates", sum(map(len, wanted.values())), len(wanted))
+        stats = fill(db, wanted, fetch, max_requests=args.max_requests)
+    else:
+        stats = fill_month(db, args.year, args.month, list(usable), fetch, max_requests=args.max_requests)
     logger.info("Done: %s", stats)
+    if args.missing:
+        logger.info("Check again with ebus_main.py <scenarios> --pv-only: a day banned now gives the seeds that "
+                    "had it a replacement date, which may need fetching as well.")
  
  
 if __name__ == "__main__":

@@ -1,40 +1,33 @@
 # Imports
 import lxml.etree as etree
-import sumolib
 import logging
 import pandas as pd
 from pathlib import Path
 
-logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
 
 class DeadheadCalculator():
 
     def __init__(
             self,
-            network: Path,
+            net,
             stations: Path,
             routes_root,
-            termination_points: Path,
-            depots: tuple,
+            termination_points: set[str],
             deadhead_file: Path,
             routes_file: Path,
         ):
-        # Read Network
-        self.net = sumolib.net.readNet(network)
+        # SUMO network, loaded once by the caller (sumolib.net.readNet)
+        self.net = net
         # Routes (already parsed/trimmed upstream)
         self.routes_root = routes_root
         # Parse Stations
         self.station_root = etree.parse(stations).getroot()
-        # Load Termination Points
-        self.termination_points = self._load_termination_points(termination_points)
-        self.depots = depots
+        # bus stop ids of the first / last stops of the lines and of the depots (TerminationPoints)
+        self.termination_points = termination_points
         # Set Output: run times and routes between all termination points
         self.deadhead_file = deadhead_file
         self.routes_file = routes_file
-
-    def _load_termination_points(self, path):
-        return set(pd.read_csv(path, header = None)[0].astype(str))
 
     def _get_stations(self):
         stations = []
@@ -109,19 +102,3 @@ class DeadheadCalculator():
             pretty_print=True,
         )
         logger.info("Written %s", self.routes_file)
-
-if __name__ == "__main__":
-    
-    HERE = Path(__file__).resolve().parent
-
-    network: Path = (HERE / "../../sumo/berlin.net.xml").resolve()
-    stations: Path = (HERE / "../../sumo/berlin_bus_stops.add.xml").resolve()
-    routes: Path = (HERE / "../../sumo/berlin_bus.rou.xml").resolve()
-    # written by TerminationPoints in the preprocessing
-    termination_points: Path = (HERE / "../files/postprocessing_input/termination_points.txt").resolve()
-    depots: tuple = ("cicerostrasse", "muellerstrasse")
-    deadhead_file: Path = (HERE / "../files/postprocessing_input/deadhead_times.txt").resolve()
-    routes_file: Path = (HERE / "../files/postprocessing_input/e_preprocessed_routes.rou.xml").resolve()
-    routes_root = etree.parse(routes).getroot()
-    dc = DeadheadCalculator(network, stations, routes_root, termination_points, depots, deadhead_file, routes_file)
-    dc.calculate_station_deadheads()

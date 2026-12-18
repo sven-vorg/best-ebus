@@ -1,8 +1,8 @@
-import json
 import logging
-import pandas as pd
 from pathlib import Path
 from lxml import etree
+
+from .scenario_inputs import ScenarioInputs
 
 logger = logging.getLogger(__name__)
 
@@ -12,20 +12,19 @@ TIME_TOLERANCE = 1.0
 
 class BuildRoutes:
     def __init__(
-            self, 
-            solution_path: Path, 
-            station_id_map_path: Path, 
-            trips_path: Path, 
-            routes_path: Path, 
-            deadhead_timing_path: Path, 
+            self,
+            inputs: ScenarioInputs,
+            routes_path: Path,
             output_path: Path,
             despawn_offset: int | None,
         ):
-        self.solution_dict = self.parse_solution(solution_path)
-        self.station_id_dict = self.parse_station_id_map(station_id_map_path)
-        self.trips_df = pd.read_csv(trips_path, sep=";")
+        """inputs: solution, station ids, trips and deadhead times (see ScenarioInputs);
+        routes_path: the preprocessed routes (trimmed routes of the lines plus the deadhead routes)."""
+        self.solution_dict = inputs.solution
+        self.station_id_dict = inputs.stop_ids
+        self.trips = inputs.trips
         self.original_routes = self.parse_routes(routes_path)
-        self.deadhead_timings = pd.read_csv(deadhead_timing_path, sep=";")
+        self.deadheads = inputs.deadheads
         self.output_path = output_path
         self.offset = despawn_offset
         # charging events of the solution that could not be turned into a charging stop
@@ -49,7 +48,7 @@ class BuildRoutes:
             )
 
             for trip in bus["trip_sequence"]:
-                original_trip_id = self.trips_df.loc[self.trips_df["TRIP_ID"] == trip, "ORIGINAL_TRIP_ID"].iloc[0]
+                original_trip_id = self.trips[trip].original_id
 
                 if previous_original_trip_id is not None:
                     trip_edges.append(self.build_deadheads(
@@ -124,17 +123,11 @@ class BuildRoutes:
         end_depot_edges = self.original_routes[f"{last_stop['busStop']}_{end_depot}"]["edges"]
         departure = {
             "busStop": start_depot,
-            "until": f"{float(first_stop['until'])
-                        - self.deadhead_timings.loc[(self.deadhead_timings['FromStopID'] == start_depot) 
-                        & (self.deadhead_timings['ToStopID'] == first_stop['busStop']), 'RunTime'].iloc[0]}",
+            "until": f"{float(first_stop['until']) - self.deadheads[(start_depot, first_stop['busStop'])]}",
             "parking": "true",
                         }
 
-        run_time = self.deadhead_timings.loc[
-            (self.deadhead_timings["FromStopID"] == last_stop["busStop"])
-            & (self.deadhead_timings["ToStopID"] == end_depot),
-            "RunTime"
-        ].iloc[0]
+        run_time = self.deadheads[(last_stop["busStop"], end_depot)]
 
         arrival_offset = 1800
 
@@ -158,7 +151,7 @@ class BuildRoutes:
         preprocessed routes (SUMO run times). The arrival is therefore taken from the shifted last stop,
         which is the time SUMO and the optimizer use, not from the END_TIMESTAMP of the trip file.
         charging_events (sorted by start) is consumed: placed and unplaceable events are removed."""
-        trip_departure_time = int(self.trips_df.loc[self.trips_df["TRIP_ID"] == trip, "START_TIMESTAMP"].iloc[0])
+        trip_departure_time = int(self.trips[trip].depart)
 
         stops = [dict(stop) for stop in self.original_routes[original_trip_id]["stops"]]
         for stop in stops:
@@ -216,23 +209,10 @@ class BuildRoutes:
         for route_id, route_data in new_routes.items():
             route_element = etree.SubElement(root, "route", id=f"{route_id}_route", edges=route_data["edges"])
             for stop in route_data["stops"]:
-                stop_element = etree.SubElement(route_element, "stop", **stop)
+                etree.SubElement(route_element, "stop", **stop)
         tree = etree.ElementTree(root)
         tree.write(output_path, pretty_print=True, xml_declaration=True, encoding="UTF-8")
         
-    @staticmethod
-    def parse_solution(solution_path):
-        with open(solution_path, "r") as f:
-            solution_dict = json.load(f)
-        return solution_dict
-
-    @staticmethod
-    def parse_station_id_map(station_id_map_path):
-        with open(station_id_map_path, "r") as f:
-            station_id_map = json.load(f)
-            station_id_dict = station_id_map["stops"]
-        return station_id_dict
-    
     @staticmethod
     def parse_routes(routes_path):
         tree = etree.parse(routes_path)

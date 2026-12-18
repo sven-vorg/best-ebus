@@ -8,10 +8,10 @@ from dataclasses import dataclass
 from lxml import etree
 import pandas as pd
 from pathlib import Path
-import json
 import logging
 
-logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+from .scenario_inputs import ScenarioInputs
+
 logger = logging.getLogger(__name__)
 
 
@@ -57,45 +57,34 @@ class StationIdMatching:
             self,
             station_root: Path,
             area_path: Path,
-            solution_path: Path,
-            station_id_path: Path,
+            inputs: ScenarioInputs,
             inactive_list: list | None = None,
             ):
+        """station_root: the bus stops with coordinates (e_bus_stops.add.xml); area_path: pv_area_estimation.csv;
+        inputs: the solution and the station ids of station_id_mapping.txt (see ScenarioInputs)."""
         self.STATION_ROOT = etree.parse(station_root).getroot()
         self.AREA_LOOKUP = self.area_lookup(pd.read_csv(area_path, sep=";"))
-        self.SOLUTION = solution_path
-        self.station_id_mapping = self.station_id_lookup(station_id_path)
+        self.solution = inputs.solution
+        # short station ids of the solution ("16") -> bus stop ids ("agg_10045_25_11089_9_12475_23")
+        self.station_id_mapping = inputs.stop_ids
         self.inactive_list = inactive_list or []
-
-    def station_id_lookup(self, station_id_mapping_path: str) -> dict:
-        """
-        Loads the station ID mapping file (station_id_mapping.txt) and
-        returns its "stops" section: a dict mapping short station IDs
-        (as strings, e.g. "1", "16") to their long canonical IDs
-        (e.g. "agg_10045_25_11089_9_12475_23").
-        """
-        with open(station_id_mapping_path, "r") as file:
-            data = json.load(file)
-        return data["stops"]
 
     def area_lookup(self, area_df: pd.DataFrame):
         return area_df.set_index("chargingStation_id")["free_area"].to_dict()
 
     def charging_stations_from_solution(self):
         charging_locations = set()
-        with open(self.SOLUTION, "r") as file:
-            data = json.load(file)
-            for station_decision in data["station_decisions"]:
-                if station_decision["investment_period"] is not None:
-                    short_id = str(station_decision["station_id"])
-                    long_id = self.station_id_mapping.get(short_id)
-                    if long_id is None:
-                        raise KeyError(
-                            f"station_id '{short_id}' not found in station_id_mapping "
-                            f"(loaded from station_id_mapping.txt 'stops' section)"
-                        )
-                    if long_id not in self.inactive_list:
-                        charging_locations.add(long_id)
+        for station_decision in self.solution["station_decisions"]:
+            if station_decision["investment_period"] is not None:
+                short_id = str(station_decision["station_id"])
+                long_id = self.station_id_mapping.get(short_id)
+                if long_id is None:
+                    raise KeyError(
+                        f"station_id '{short_id}' not found in station_id_mapping "
+                        f"(loaded from station_id_mapping.txt 'stops' section)"
+                    )
+                if long_id not in self.inactive_list:
+                    charging_locations.add(long_id)
         return charging_locations
 
     def main(self) -> list[Station]:

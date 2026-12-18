@@ -4,19 +4,22 @@ from pathlib import Path
 class TypeBuilder:
 
     def __init__(
-            self, 
-            type_file: Path, 
-            constant_power_intake: int, 
+            self,
+            template_file: Path,
+            type_file: Path,
+            constant_power_intake: int,
             energy_recuperation: float
         ) -> None:
+        """template_file (e_type.add.xml of the repository) is only read; the result goes to type_file."""
+        self.template_file = template_file
         self.type_file = type_file
         self.constant_power_intake = constant_power_intake
         self.energy_recuperation = energy_recuperation
 
     def run_update_types(self):
         """
-        Write the "Constant Power Intake" and "Energy Recuperation" values from
-        the config into the matching params of every vType in e_type.add.xml.
+        Write the vehicle types of the template to type_file, with the "Constant Power Intake" and
+        "Energy Recuperation" values from the config in the matching params of every vType.
         """
 
         new_values = {
@@ -24,7 +27,7 @@ class TypeBuilder:
             "recuperationEfficiency": self.energy_recuperation,
         }
 
-        tree = etree.parse(str(self.type_file))
+        tree = etree.parse(str(self.template_file))
         params = tree.getroot().xpath(
             ".//vType/param[@key='constantPowerIntake' or @key='recuperationEfficiency']"
         )

@@ -1,4 +1,7 @@
-"""Filter the complete Bus Routes of Berlin accoarding to a csv containing the desired routes."""
+"""Filter the complete bus routes of Berlin to the selected lines of the scenario.
+
+main() gives the routes of the selected lines (what the simulation needs); write_trips() additionally writes
+their trips as an input file of the optimization (see optimizer_input.py)."""
 
 # Imports
 import pandas as pd
@@ -12,8 +15,6 @@ class FilterLines:
         self,
         routes_file: Path,
         selected_lines: dict[str, list[str]],
-        bus_stops_file: Path,
-        trips_file: Path,
     ):
         self.routes_tree = etree.parse(routes_file)
         self.routes_root = self.routes_tree.getroot()
@@ -25,11 +26,6 @@ class FilterLines:
             ]
         )
         self.lines = set(self.selected_lines["line"])
-
-        self.bus_stops_tree = etree.parse(bus_stops_file)
-        self.bus_stops_root = self.bus_stops_tree.getroot()
-
-        self.trips_file = trips_file
 
         self.route_calculations = pd.DataFrame()
 
@@ -112,10 +108,11 @@ class FilterLines:
 
         self.route_calculations = pd.DataFrame(rows)
 
-    def routes_to_trips(self, create_csv: bool = True):
+    def write_trips(self, bus_stops_root, trips_file: Path):
         """
-        Creates csv / dict{df} of the desired format:
-        TRIP_ID;ORIGINAL_TRIP_ID;START_STOP_ID;END_STOP_ID;START_TIMESTAMP;END_TIMESTAMP
+        Write the trips of the selected lines to trips_file (after main), in the format
+        TRIP_ID;ORIGINAL_TRIP_ID;START_STOP_ID;END_STOP_ID;START_TIMESTAMP;END_TIMESTAMP.
+        bus_stops_root: the bus stops with coordinates (e_bus_stops.add.xml), for names and coordinates.
         """
         # Extract the line name from the route ID
         self.route_calculations["line"] = self.route_calculations["route"].str.split("_").str[0]
@@ -131,11 +128,11 @@ class FilterLines:
         df["trip_end"] = df["trip_begin"] + df["duration"]
 
         # Add additonal information "Name" and "Coordinates" of first and last bus stop
-        stop_name_dict = self.stop_name_dict()
+        stop_name_dict = self.stop_name_dict(bus_stops_root)
         df["START_STOP_NAME"] = df["start_stop_id"].map(stop_name_dict)
         df["END_STOP_NAME"] = df["end_stop_id"].map(stop_name_dict)
 
-        stop_coord_dict = self.stop_coord_dict()
+        stop_coord_dict = self.stop_coord_dict(bus_stops_root)
         df["START_STOP_COORDINATES"] = df["start_stop_id"].map(stop_coord_dict)
         df["END_STOP_COORDINATES"] = df["end_stop_id"].map(stop_coord_dict)
 
@@ -163,13 +160,14 @@ class FilterLines:
         ])
 
         df.reset_index(drop=True, inplace=True)
-        df.to_csv(self.trips_file, index=False, sep=";")
+        df.to_csv(trips_file, index=False, sep=";")
 
     def main(self):
+        """Keep only the routes of the selected lines and remove all flows; returns the filtered routes."""
         self._remove_routes()
         self._remove_flows()
         self.extract_flow_information()
-        self.routes_to_trips(True)
+        return self.routes_root
 
 
     # Helper functions
@@ -178,32 +176,17 @@ class FilterLines:
         return h * 3600 + m * 60 + s
 
     # Parse additional information
-    def stop_name_dict(self):
+    def stop_name_dict(self, bus_stops_root):
         bus_stop_names = {
             stop.get("id"): stop.get("name")
-            for stop in self.bus_stops_root.findall("busStop")
+            for stop in bus_stops_root.findall("busStop")
         }
         return bus_stop_names
 
-    def stop_coord_dict(self):
+    def stop_coord_dict(self, bus_stops_root):
         # coordinates are a <param key="coordinates" value="lon,lat"/> child, added by the CoordinateCalculator
         bus_stop_coords = {}
-        for stop in self.bus_stops_root.findall("busStop"):
+        for stop in bus_stops_root.findall("busStop"):
             param = stop.find("param[@key='coordinates']")
             bus_stop_coords[stop.get("id")] = param.get("value") if param is not None else None
         return bus_stop_coords
-
-
-if __name__ == "__main__":
-    import tomllib
-
-    HERE = Path(__file__).resolve().parent
-
-    with open((HERE / "../ebus_config.toml").resolve(), "rb") as f:
-        selected_lines = tomllib.load(f)["heuristic_preprocessing"]["lines"]
-
-    routes_file = (HERE / "../../sumo/berlin_bus.rou.xml").resolve()
-    bus_stops_file = (HERE /  "../../sumo/electric/e_bus_stops.add.xml").resolve()
-    trips_file = (HERE / "../files/postprocessing_input/trips_best.txt").resolve()
-    fl = FilterLines(routes_file, selected_lines, bus_stops_file, trips_file)
-    fl.main()

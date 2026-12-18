@@ -44,23 +44,3 @@ class CutLines():
 
             route.set("edges", trimmed)
         return self.routes_root
-
-    def write_to_xml(self, output_path: Path):
-        """Debug helper for standalone runs; not used by the pipeline."""
-        etree.ElementTree(self.routes_root).write(
-            output_path,
-            pretty_print=True,
-            xml_declaration=True,
-            encoding="UTF-8"
-        )
-
-
-if __name__ == "__main__":
-    HERE = Path(__file__).resolve().parent
-    stations_path: Path = (HERE / "../../sumo/berlin_bus_stops.add.xml")
-    routes_path: Path = HERE / "../files/cicero_mueller_routes.rou.xml"
-    output_path: Path = HERE / "../files/cicero_mueller_routes_trimmed.rou.xml"
-    routes_root = etree.parse(routes_path).getroot()
-    cl = CutLines(stations_path, routes_root)
-    cl.trim_routes()
-    cl.write_to_xml(output_path)

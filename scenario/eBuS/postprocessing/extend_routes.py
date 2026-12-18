@@ -1,8 +1,11 @@
 import copy
+import logging
 from lxml import etree
 from pathlib import Path
 from operator import itemgetter
 from collections import defaultdict
+
+logger = logging.getLogger(__name__)
 
 DAY = 86400
 
@@ -26,7 +29,8 @@ class ExtendRoutes:
         pairs = []
         for depot, lists in depots.items():
             types = {r["type"] for r in lists["arrivals"] + lists["departures"]}
-            for vtype in types:
+            # sorted: a set's order changes from process to process, the output file must not
+            for vtype in sorted(types, key=str):
                 arrivals = [r for r in lists["arrivals"] if r["type"] == vtype]
                 departures = [r for r in lists["departures"] if r["type"] == vtype]
                 pairs.extend(self.match_fifo_routes(arrivals, departures))
@@ -91,8 +95,8 @@ class ExtendRoutes:
         departures = sorted(departures, key=itemgetter("leaves_depot"))
 
         if len(arrivals) != len(departures):
-            print(f"WARNING: {len(arrivals)} arrivals vs {len(departures)} departures, "
-                f"{abs(len(arrivals) - len(departures))} route(s) stay unmatched")
+            logger.warning("%s arrivals vs %s departures, %s route(s) stay unmatched",
+                           len(arrivals), len(departures), abs(len(arrivals) - len(departures)))
 
         pairs = list(zip(arrivals, departures))
         return pairs
@@ -104,8 +108,7 @@ class ExtendRoutes:
 
         for day in range(1, days):
             if current not in partner:
-                print(f"WARNING: {route_id} has no partner after {current}, "
-                    f"route only covers {day} day(s)")
+                logger.warning("%s has no partner after %s, route only covers %s day(s)", route_id, current, day)
                 break
             current = partner[current]
             offset = day * DAY
@@ -134,7 +137,7 @@ class ExtendRoutes:
         etree.ElementTree(root).write(
             str(output_path), pretty_print=True, xml_declaration=True, encoding="UTF-8"
         )
-        print(f"Wrote {len(new_routes)} routes to {output_path}")
+        logger.info("Wrote %s routes to %s", len(new_routes), output_path)
 
     def remove_duplicate_edges(self, edges: list):
         all_edges = [edge for group in edges for edge in group.split()]
@@ -180,11 +183,3 @@ class ExtendRoutes:
         for stop in stops:
             if stop not in kept:
                 route.remove(stop)
-
-
-if __name__ == "__main__":
-    HERE = Path(__file__).resolve().parent
-    routes_path = (HERE / "../../sumo/electric/e_routes.rou.xml").resolve()
-    vehicles_path = (HERE / "../../sumo/electric/e_vehicles.rou.xml").resolve()
-    output_path = (HERE / "../../sumo/electric/e_routes_extended.rou.xml").resolve()
-    ExtendRoutes(routes_path, vehicles_path).main(output_path, days=5)
